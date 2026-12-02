@@ -1676,6 +1676,10 @@ select option:checked { font-weight: 800 !important; }
 #capture-area .header-card .case-tabs { display: grid !important; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; }
 #capture-area .header-card .case-tabs .tab-break { display: none !important; }
 #capture-area .header-card .case-tabs .tab-btn { min-width: 0 !important; margin: 0 !important; overflow: hidden; text-overflow: ellipsis; border-radius: 999px !important; }
+/* the tab names: heavier and darker, so they read at a glance */
+#capture-area .header-card .case-tabs .tab-btn { font-weight: 900 !important; color: #0b1430 !important; -webkit-text-stroke: .35px currentColor; font-size: 12.5px !important; letter-spacing: .04em; }
+#capture-area .header-card .case-tabs .tab-btn.active-tab { color: #fff !important; }
+@media (max-width: 1499px) { #capture-area .header-card .case-tabs .tab-btn { font-size: 11px !important; letter-spacing: 0; padding-left: 4px !important; padding-right: 4px !important; } }
 @container (max-width: 1120px) { #capture-area .header-card .case-tabs { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 @container (max-width: 640px) { #capture-area .header-card .case-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
