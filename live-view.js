@@ -354,7 +354,9 @@
         S.busy = true; S.again = false; S.sentAt = Date.now();
         if (S.dirty || S.moved) S.changedAt = S.sentAt;
         S.moved = false;
-        idle(async () => {
+        // in view: the copy is made in an idle moment between keystrokes. In the background nobody is typing, and Chrome
+        // holds a background tab's timers (an idle callback's timeout too) back as long as a minute: straight away.
+        (visible() ? idle : (fn) => fn())(async () => {
             let ok = false, body = null;
             try {
                 body = await liveReport();
@@ -386,7 +388,9 @@
             Object.assign(stats, { since: Date.now(), sends: 0, screens: 0, bytes: 0, captures: 0, captureMs: 0, zipMs: 0 });
             S.dirty = true; S.snapDirty = true; S.fails = 0;
             observe(true);
-            soon(0);
+            // a tab in the background: its first screen goes now, not on a timer (Chrome can hold a background tab's
+            // timers back a minute, and the trainer would wait that long on "Waiting for their screen…")
+            if (visible()) soon(0); else send(true);
         } else {
             clearTimeout(S.timer); S.timer = null;
             observe(false);

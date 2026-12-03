@@ -597,6 +597,14 @@ const CRAFTED = `<!DOCTYPE html><html onmouseover="top.postMessage('lv-xss','*')
     // 👁 Watch live on a trainee whose CaseWorX tab is in the background: their screen within a few seconds (before, the
     // page waited 45 s between heartbeats in the background, and sent nothing while hidden, so the trainer only ever saw
     // "Waiting for their screen…")
+    // ...as Chrome treats a tab that has been in the background a while: its timers (an idle callback's timeout too)
+    // held back a minute. The first screen mustn't wait on one.
+    await trainee.evaluate(() => {
+        const st = window.setTimeout;
+        window.__lvRealSetTimeout = st;
+        window.setTimeout = (fn, ms, ...a) => st(fn, Math.max(Number(ms) || 0, 60000), ...a);
+        if (window.requestIdleCallback) { const ric = window.requestIdleCallback; window.__lvRealRic = ric; window.requestIdleCallback = (fn) => st(fn, 60000); }
+    });
     const hidStart = Date.now();
     await admin.evaluate(() => openLiveView('tia'));
     await admin.waitForFunction(() => !!(document.querySelector('#lv-stage iframe.lv-frame.lv-on') || {}).srcdoc, null, { timeout: 6000, polling: 100 })
@@ -604,6 +612,7 @@ const CRAFTED = `<!DOCTYPE html><html onmouseover="top.postMessage('lv-xss','*')
     M.hiddenStartMs = Date.now() - hidStart;
     if (!/In the background/.test(await admin.textContent('#lv-badge').catch(() => ''))) fail('the live view doesn\'t say their tab is in the background');
     await admin.evaluate(() => closeLiveView());
+    await trainee.evaluate(() => { if (window.__lvRealSetTimeout) window.setTimeout = window.__lvRealSetTimeout; if (window.__lvRealRic) window.requestIdleCallback = window.__lvRealRic; });
     await trainee.waitForFunction(() => !lshLiveStats().watched, null, { timeout: lv.WATCH_MS + 4000, polling: 100 }).catch(() => {});
     await setHidden(trainee, false);
     // 👁 Watch live never shows a page that is no longer who it thinks it is (the bug Lei reported:
