@@ -3139,6 +3139,10 @@
             sendHeartbeat({ hold }).then(() => {
                 heartbeatBusy = false;
                 if (!heartbeatRunning) return;
+                // It waited at the server for a watch to start (live-view.js) and none did: wait again straight away, with
+                // no timer, so a trainer's 👁 Watch live reaches this page within a second even in a background tab (where
+                // a timer waits 45 s, and Chrome can hold it back a minute). One request about every 29 s, as in view.
+                if (hold && !heartbeatAgain && Date.now() - sentAt > 20000 && window.lshLiveCanWait && window.lshLiveCanWait()) { heartbeatLoop(); return; }
                 const wait = heartbeatAgain ? 0 : sentAt + (document.hidden ? HEARTBEAT_HIDDEN_MS : HEARTBEAT_INTERVAL_MS) - Date.now();
                 heartbeatAgain = false;
                 scheduleHeartbeat(wait);

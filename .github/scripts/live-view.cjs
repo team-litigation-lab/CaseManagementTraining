@@ -585,6 +585,8 @@ const CRAFTED = `<!DOCTYPE html><html onmouseover="top.postMessage('lv-xss','*')
     M.endMs = Date.now() - closedAt;
     if (sql.prepare("SELECT COUNT(*) AS n FROM live_screen WHERE username = 'tia'").get().n) fail('the copy of the trainee\'s screen was kept after the watch ended');
     // nobody watching: nothing but the usual heartbeat (which waits at the server for the next watch)
+    // (their tab in the background the whole time: a background tab waits for the next watch just the same)
+    await setHidden(trainee, true);
     await trainee.waitForTimeout(500);
     const u0 = Date.now(); await trainee.waitForTimeout(34000); const u1 = Date.now();
     const unwatchedBeats = log.filter(x => x.c === tia && x.path === '/api/heartbeat' && x.at >= u0 && x.at < u1);
@@ -592,6 +594,18 @@ const CRAFTED = `<!DOCTYPE html><html onmouseover="top.postMessage('lv-xss','*')
     if (M.unwatched.liveScreen) fail(`with nobody watching, the trainee's page sent ${M.unwatched.liveScreen} live updates`);
     if (M.unwatched.heartbeats > 2) fail(`with nobody watching, the trainee's page sent ${M.unwatched.heartbeats} heartbeats in ${M.unwatched.seconds} s (expected one every 30 s)`);
     if (!unwatchedBeats.every(x => x.hold) || M.unwatched.waitedMs < 20000) fail(`with nobody watching, the trainee's heartbeat doesn't wait at the server for the next watch (${JSON.stringify(unwatchedBeats.map(x => ({ hold: x.hold, ms: x.ms })))})`);
+    // 👁 Watch live on a trainee whose CaseWorX tab is in the background: their screen within a few seconds (before, the
+    // page waited 45 s between heartbeats in the background, and sent nothing while hidden, so the trainer only ever saw
+    // "Waiting for their screen…")
+    const hidStart = Date.now();
+    await admin.evaluate(() => openLiveView('tia'));
+    await admin.waitForFunction(() => !!(document.querySelector('#lv-stage iframe.lv-frame.lv-on') || {}).srcdoc, null, { timeout: 6000, polling: 100 })
+        .catch(() => fail('👁 Watch live on a trainee whose tab is in the background didn\'t show their screen within 6 s'));
+    M.hiddenStartMs = Date.now() - hidStart;
+    if (!/In the background/.test(await admin.textContent('#lv-badge').catch(() => ''))) fail('the live view doesn\'t say their tab is in the background');
+    await admin.evaluate(() => closeLiveView());
+    await trainee.waitForFunction(() => !lshLiveStats().watched, null, { timeout: lv.WATCH_MS + 4000, polling: 100 }).catch(() => {});
+    await setHidden(trainee, false);
     // 👁 Watch live never shows a page that is no longer who it thinks it is (the bug Lei reported:
     // opening Watch live on one trainee showed another trainee's screen). A second trainee signing
     // in on the same browser replaces its one session cookie, so a tab still open as the first
@@ -627,7 +641,7 @@ const CRAFTED = `<!DOCTYPE html><html onmouseover="top.postMessage('lv-xss','*')
     await browser.close(); server.close();
     const perMin = (n, sec) => Math.round(n * 60 / sec);
     const avg = (a) => Math.round(a.reduce((x, y) => x + y, 0) / a.length);
-    console.log(`Measured: their screen showed ${M.startMs} ms after 👁 Watch live (the trainee's page sending after ${M.toldMs} ms); a change reached the Admin in ${M.lag.join(', ')} ms (${avg(M.lag)} on average); "● Live" ${Math.round(M.liveShare * 100)}% of the idle time;`
+    console.log(`Measured: their screen showed ${M.startMs} ms after 👁 Watch live (${M.hiddenStartMs} ms with their tab in the background) (the trainee's page sending after ${M.toldMs} ms); a change reached the Admin in ${M.lag.join(', ')} ms (${avg(M.lag)} on average); "● Live" ${Math.round(M.liveShare * 100)}% of the idle time;`
         + ` while watched and idle the trainee sent ${perMin(M.idle.trainee, M.idle.seconds)}/min (copying the page ${M.idleCaptures} times) and the Admin read ${perMin(M.idle.admin, M.idle.seconds)}/min;`
         + ` typing steadily the trainee sent ${perMin(M.typing.trainee, M.typing.seconds)}/min (${M.typing.screens} new screens, ${M.typing.kbSent} KB in ${M.typing.seconds} s) , copying the page ${M.typing.captures} times (${M.typing.msPerCapture.toFixed(0)} ms each: ${M.typing.captureMsPerSecond.toFixed(1)} ms a second, plus ${M.typing.zipMsPerSecond.toFixed(1)} ms a second zipping);`
         + ` the watch ended ${M.endMs} ms after Close; with nobody watching, ${M.unwatched.heartbeats} heartbeats (one waited ${M.unwatched.waitedMs} ms), ${M.unwatched.liveScreen} live updates and ${M.unwatched.all} requests in all in ${M.unwatched.seconds} s.`);
