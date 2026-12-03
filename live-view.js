@@ -16,7 +16,11 @@
        mouse, the field they're in: SETTLE_MS for it to settle), changes
        at most once a second, and a short "still here" after STILL_MS
        without one. The copy is made in an idle moment between keystrokes
-       (requestIdleCallback). Nothing at all while the tab is hidden.
+       (requestIdleCallback). While the tab is hidden (in the background)
+       its screen still goes, more slowly: a change at most every HIDDEN_MS and
+       a "still here" as often, so a watch that starts while they're in
+       another tab shows their CaseWorX screen at once (before, it waited
+       until they came back, and the trainer saw only "Waiting…").
      - their screen: a copy of the page exactly as it is (captureScreen):
        what's typed in each field, ticked boxes, chosen options, open
        panels and windows, with every script, on… handler and javascript:
@@ -248,8 +252,8 @@
         return { enc: 'raw', data: html };
     }
     // While watched: right after each change (SETTLE_MS for it to settle; changes go at most once a second), one
-    // request at a time, and a short "still here" after STILL_MS without one. Nothing while the tab is hidden.
-    const SETTLE_MS = 250, SEND_GAP_MS = 1000, STILL_MS = 1500;
+    // request at a time, and a short "still here" after STILL_MS without one. A hidden tab: every HIDDEN_MS at most.
+    const SETTLE_MS = 250, SEND_GAP_MS = 1000, STILL_MS = 1500, HIDDEN_MS = 5000;
     let watched = false, lastSnap = '', lastSnapAt = 0;
     // the screen: the last copy and its id, and the one the server has (from its answers)
     let lastHtml = '', lastId = '', zipped = null, serverId = '';
@@ -261,8 +265,8 @@
     // when the next send may go: a change not sooner than SEND_GAP_MS after the last change sent (a "still here" doesn't hold it up)
     const dueAt = (delay) => Math.max(Date.now() + delay, S.sentAt + 200, S.dirty || S.moved ? S.changedAt + SEND_GAP_MS : 0);
     function soon(delay) {   // the next send, in `delay` ms (or when it may go)
-        if (!watched || !visible()) return;
-        const at = dueAt(delay);
+        if (!watched) return;
+        const at = visible() ? dueAt(delay) : Math.max(dueAt(delay), S.sentAt + HIDDEN_MS);   // a hidden tab: slowly
         if (S.timer && S.timerAt <= at) return;   // one is due sooner already
         clearTimeout(S.timer);
         S.timerAt = at;
@@ -309,7 +313,7 @@
     document.addEventListener('visibilitychange', () => {
         if (!watched) return;
         if (visible()) { S.dirty = true; soon(0); }
-        else { clearTimeout(S.timer); S.timer = null; send(true); }   // once more, so the Admin knows the tab is in the background; then nothing
+        else { clearTimeout(S.timer); S.timer = null; send(true); }   // straight away, so the Admin knows the tab is in the background; then slowly
     });
 
     // What a send carries: where they are, their screen (the copy only when the server doesn't have it), and now and then the case.
@@ -319,7 +323,7 @@
         // refuses to file this screen under them (SESSION_CHANGED), instead of 👁 Watch live showing
         // the wrong trainee. See functions/api/live-screen.js and app.js's sendHeartbeat.
         const out = { as: (realSession() || {}).username || '', where: where() };
-        if (visible() && (S.dirty || !lastHtml)) {
+        if (S.dirty || !lastHtml) {   // (a hidden tab too: the copy is of the page, not of what's drawn)
             S.dirty = false;
             const t0 = performance.now();
             const html = captureScreen();
@@ -371,7 +375,7 @@
             finally {
                 S.busy = false;
                 S.fails = ok ? 0 : S.fails + 1;
-                if (watched && visible()) soon(S.again || S.dirty || S.moved ? SETTLE_MS : ok ? STILL_MS : Math.min(15000, 2000 * S.fails));
+                if (watched) soon(S.again || S.dirty || S.moved ? SETTLE_MS : ok ? STILL_MS : Math.min(15000, 2000 * S.fails));
             }
         });
     }
@@ -626,7 +630,7 @@
             else if (v && s.id === W.shownId && !W.loading) sendView(v);   // the same screen: only the scroll, the pointer, the clocks
             if (W.failId === s.id) { problem = W.failMsg; fallback = true; }
         } else if (s && s.tooBig) { problem = `Their screen is too big to mirror right now (${Math.round(s.tooBig / 1024)} KB; the limit is ${Math.round(SCREEN_MAX / 1024)} KB zipped). The summary shows where they are.`; fallback = true; }
-        else if (v && v.hidden) problem = 'Their CaseWorX tab is in the background (they\'re in another tab or window). Their screen shows here when they come back to it.';
+        else if (v && v.hidden) problem = 'Their CaseWorX tab is in the background (they\'re in another tab or window). Their screen shows here in a few seconds.';
         // the last screen stays up while the next one is on its way
         const busy = !!(W.pending || W.loading), showing = !problem && !!(s && s.id) && (!!W.shownId || busy);
         if (!showing && !busy) {

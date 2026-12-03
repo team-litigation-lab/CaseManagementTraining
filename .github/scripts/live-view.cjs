@@ -25,7 +25,7 @@
 // screen reaches the Admin's in about a second; while watched the trainee's page sends about once a second
 // (only when something changed, or a short "still here") and the Admin's live view reads about once a
 // second, and not at all while its tab is hidden; "● Live" shows while the screen is less than 2 s
-// behind; a hidden trainee tab sends nothing; nothing extra is sent while nobody watches (counted).
+// behind; a hidden trainee tab still sends its screen, slowly (every 5 s at most); nothing extra is sent while nobody watches (counted).
 // Checks (browser, the screen): 🖥 Screen shows their page in a sandboxed frame at their window's size:
 // what they typed in boxes and fields, the option they chose, the Call Simulator panel open over the
 // case, how far a box is scrolled and the mouse pointer, with passwords blank; markup put on the trainee's
@@ -453,13 +453,17 @@ const CRAFTED = `<!DOCTYPE html><html onmouseover="top.postMessage('lv-xss','*')
             fail(`the screen the trainee's page sent still has scripts, handlers, javascript: links or a password, or lost its styles: ${JSON.stringify(sent)}`);
     }
 
-    // their tab in the background: once to say so, then nothing until it's back
+    // their tab in the background: once straight away to say so, then slowly (every 5 s at most), a change on it included,
+    // so a trainer still sees their CaseWorX screen (before, nothing went until the tab was back: "Waiting for their screen…")
     await setHidden(trainee, true);
     await trainee.waitForTimeout(600);
     const hidFrom = Date.now(), hidBodies = (bodies[tia] || []).length;
-    await trainee.waitForTimeout(4000);
+    await trainee.evaluate(() => { const d = document.createElement('div'); d.id = 'lv-hidden-change'; d.textContent = 'changed in the background'; document.body.appendChild(d); });
+    await trainee.waitForTimeout(6500);
     const hiddenSends = count(tia, '/api/live-screen', hidFrom, Date.now());
-    if (hiddenSends) fail(`the trainee's page sent ${hiddenSends} updates while its tab was in the background`);
+    if (hiddenSends > 2) fail(`the trainee's page sent ${hiddenSends} updates in 6.5 s while its tab was in the background (at most one every 5 s)`);
+    const hiddenScreens = (bodies[tia] || []).slice(hidBodies).filter(b => b.screen && b.screen.data);
+    if (!hiddenScreens.length) fail('a change on the trainee\'s screen while its tab was in the background never reached the trainer');
     if (!(bodies[tia] || []).slice(0, hidBodies).some(b => b.screen && b.screen.view && b.screen.view.hidden)) fail('the trainee\'s page didn\'t say its tab went into the background');
     await admin.waitForFunction(() => /In the background/.test((document.getElementById('lv-badge') || {}).textContent || '') && !document.getElementById('lv-live').classList.contains('on'), null, { timeout: 4000 })
         .catch(async () => fail(`the live view doesn't say their tab is in the background: ${await admin.textContent('#lv-badge').catch(() => '')}`));
