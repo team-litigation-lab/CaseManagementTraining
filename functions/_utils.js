@@ -579,8 +579,15 @@ export async function shortenOldBatchIds(db) {
     const where = `batch_id GLOB 'B[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]' OR batch_id GLOB 'B[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-LSH*'`;
     // (six digits followed by the trainee number: just the six digits)
     const set6 = `batch_id = substr(batch_id, 1, 7)`, where6 = `batch_id GLOB 'B[0-9][0-9][0-9][0-9][0-9][0-9]-LSH*'`;
-    try { await db.prepare(`UPDATE users SET ${set} WHERE ${where}`).run(); await db.prepare(`UPDATE users SET ${set6} WHERE ${where6}`).run(); } catch (e) { batchIdsShortened = false; }
-    try { await db.prepare(`UPDATE heartbeats SET ${set} WHERE ${where}`).run(); await db.prepare(`UPDATE heartbeats SET ${set6} WHERE ${where6}`).run(); } catch (e) { /* no heartbeats table yet */ }
+    // One trip to the database for each table, both at once (D1 is far from some trainees: four trips one after another
+    // added most of a second to the first sign-in on a fresh server)
+    const both = (table) => typeof db.batch === 'function'
+        ? db.batch([db.prepare(`UPDATE ${table} SET ${set} WHERE ${where}`), db.prepare(`UPDATE ${table} SET ${set6} WHERE ${where6}`)])
+        : db.prepare(`UPDATE ${table} SET ${set} WHERE ${where}`).run().then(() => db.prepare(`UPDATE ${table} SET ${set6} WHERE ${where6}`).run());
+    await Promise.all([
+        both('users').catch(() => { batchIdsShortened = false; }),
+        both('heartbeats').catch(() => { /* no heartbeats table yet */ })
+    ]);
 }
 
 /* =====================================================================
