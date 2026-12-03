@@ -161,9 +161,12 @@ export async function onRequestPost({ request, env }) {
 
 async function signIn(env, user, log, guest = false) {
     const db = env.DB;
-    await logActivity(db, user.username, user.batch_id, 'login', log);
     const fullName = buildFullName(user);
-    await upsertSessionHeartbeat(db, { username: user.username, fullName, batchId: user.batch_id, userType: user.user_type });
+    // both at once: each is a trip to the database, which is far from some trainees (one after the other was a second trip)
+    await Promise.all([
+        logActivity(db, user.username, user.batch_id, 'login', log),
+        upsertSessionHeartbeat(db, { username: user.username, fullName, batchId: user.batch_id, userType: user.user_type })
+    ]);
     const payload = { sub: user.id, username: user.username, batchId: user.batch_id, userType: user.user_type, fullName };
     if (guest) payload.guest = true;
     const token = await createSessionToken(payload, env.SESSION_SECRET);
