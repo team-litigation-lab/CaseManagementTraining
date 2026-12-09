@@ -1599,8 +1599,13 @@ select option:checked { font-weight: 800 !important; }
    Only the layout moves them (the header's row and the Date of Loss bar give their pieces to one grid): the page's order
    stays as it was, so the fields cases are saved by position keep their places. Location of Incident isn't shown here
    (it moved to the Case Narrative card on Profile; saved by its id, so cases keep it). ===== */
-@media (min-width: 1500px) {
-    #capture-area .header-card { display: grid !important; grid-template-columns: minmax(380px, 1.45fr) minmax(240px, 1fr) minmax(250px, 300px) minmax(270px, 1.1fr);
+/* (the case area is a size container: the header's layout goes by the room the case actually has, not the window's
+   width. With the 📞 Call Simulator open beside it, a wide window leaves the case about 1150px, too narrow for four columns:
+   the four-column layout then overlapped (the Client's Name box ran into the ⚠ Critical note), so it falls back to the
+   laptop layout instead.) Both: a window 1500px or wider (as before), and 1240px of case area (a 1500px window with the sidebar). */
+#capture-area { container: case / inline-size; }
+@media (min-width: 1500px) { @container case (min-width: 1240px) {
+    #capture-area .header-card { display: grid !important; grid-template-columns: minmax(min-content, 1.45fr) minmax(240px, 1fr) minmax(250px, 300px) minmax(270px, 1.1fr);   /* (the client's column never narrower than its card: squeezed, the Client's Name box ran into the Critical note) */
         grid-template-rows: auto auto auto auto 1fr auto auto; gap: 12px 16px; align-items: stretch;
         /* the navy band behind the tiles (it was on the header's row, which the grid no longer draws) */
         background: linear-gradient(135deg, #1E2340 0%, #16306a 60%, #1d3f86 100%) padding-box, linear-gradient(180deg, #1E2340 0%, #2c3360 30%, #a8692f 78%, #DB8437 100%) border-box !important; }
@@ -1661,7 +1666,7 @@ select option:checked { font-weight: 800 !important; }
     #capture-area .header-card #lsh-integrated-bar > .ml-auto > span { margin: 0 !important; }
     #capture-area .header-card #lsh-integrated-bar > .ml-auto > div { flex: 1 1 auto; min-width: 0; }
     #capture-area .header-card #main-case-type { min-width: 0 !important; width: 100%; }
-}
+} }
 /* the ⚠ Critical note while it's being typed in: one clean writing area on the pink card (no white box inside it) */
 #kx-critical.editing .crit-text { background: rgba(255,255,255,.65) !important; border-radius: 10px !important; padding: 8px 10px !important; min-height: 58px;
     box-shadow: none !important; border: 1.5px dashed #f87171 !important; outline: none; }
@@ -1679,7 +1684,7 @@ select option:checked { font-weight: 800 !important; }
 /* the tab names: heavier and darker, so they read at a glance */
 #capture-area .header-card .case-tabs .tab-btn { font-weight: 900 !important; color: #0b1430 !important; -webkit-text-stroke: .35px currentColor; font-size: 12.5px !important; letter-spacing: .04em; }
 #capture-area .header-card .case-tabs .tab-btn.active-tab { color: #fff !important; }
-@media (max-width: 1499px) { #capture-area .header-card .case-tabs .tab-btn { font-size: 11px !important; letter-spacing: 0; padding-left: 4px !important; padding-right: 4px !important; } }
+@container (max-width: 1250px) { #capture-area .header-card .case-tabs .tab-btn { font-size: 11px !important; letter-spacing: 0; padding-left: 4px !important; padding-right: 4px !important; } }
 @container (max-width: 1120px) { #capture-area .header-card .case-tabs { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 @container (max-width: 640px) { #capture-area .header-card .case-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 

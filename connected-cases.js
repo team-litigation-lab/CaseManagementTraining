@@ -39,7 +39,7 @@
     .cx-col:not(:has(> :not([hidden]))){display:none}
     #capture-area .header-card .cx-col .crit-pill{margin-top:0;max-width:none;width:auto;flex:none}
     #capture-area .header-card .hdr-idrow > .cx-col{margin-top:22px}
-    @media (max-width:1500px){#capture-area .header-card .hdr-idrow > .cx-col{margin-top:0;width:220px;flex:none;min-width:0}}
+    @media (max-width:1500px){#capture-area .header-card .hdr-idrow > .cx-col{margin-top:0;width:220px;flex:none;min-width:0}}@container case (max-width:1239px){#capture-area .header-card .hdr-idrow > .cx-col{margin-top:0;width:220px;flex:none;min-width:0}}
     @media (max-width:760px){#capture-area .header-card .hdr-idrow > .cx-col{width:auto;flex:1 1 100%;max-width:none}}
     #cx-card .cx-toggle{display:flex;flex-direction:row;align-items:center;flex-wrap:nowrap;gap:8px;min-width:0;border:0;background:none;padding:2px;box-shadow:none}
     #cx-card .cx-toggle:hover{box-shadow:none}#cx-card .cx-toggle .cx-h{flex:0 0 auto}#cx-card .cx-toggle .cx-me{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cx-card .cx-caret{color:#1d3f86;font-weight:900}
