@@ -367,15 +367,19 @@
         </div>`);
         // On a wide screen (the four-column header) the bar sits under the Client's ID instead, beside #kx-client-id (not
         // inside it: that tile is saved by its id). Only a search box moves: nothing saved by position.
-        const wide = window.matchMedia ? window.matchMedia('(min-width: 1500px)') : null;
+        // (wide: the case area itself, as the header's four-column layout goes by it (styles.css @container case), so the
+        // Call Simulator open beside the case counts too)
+        const area = $id('capture-area');
+        const wide = () => innerWidth >= 1500 && !!area && area.offsetWidth >= 1240;   // (its laid-out width: the case may be drawn smaller beside the Call Simulator)
         const place = () => {
             const ct = $id('ct-bar'), id = $id('kx-client-id');
             if (!ct) return;
-            if (wide && wide.matches && id) { if (ct.previousElementSibling !== id) id.insertAdjacentElement('afterend', ct); }
+            if (wide() && id) { if (ct.previousElementSibling !== id) id.insertAdjacentElement('afterend', ct); }
             else if (ct.previousElementSibling !== field) field.insertAdjacentElement('afterend', ct);
         };
         place();
-        if (wide) { if (wide.addEventListener) wide.addEventListener('change', place); else if (wide.addListener) wide.addListener(place); }
+        if (area && typeof ResizeObserver === 'function') new ResizeObserver(place).observe(area);
+        else addEventListener('resize', place);
         const input = $id('ct-bar-input'), box = $id('ct-bar-results');
         let hits = [], sel = 0, quiet = false;
         const close = () => { box.classList.remove('open'); input.setAttribute('aria-expanded', 'false'); };
