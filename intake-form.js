@@ -159,10 +159,10 @@
                     F('address', 'Address', 'text', { w: 4 }), F('city', 'City'), F('state', 'State', 'text', { w: 1 }), F('zip', 'Zip Code', 'text', { w: 1 }),
                     F('homePhone', 'Home #', 'phone'), F('cellPhone', 'Cell #', 'phone'), F('email', 'Email Address', 'email'),
                     F('ssn', 'Social Security #', 'ssn'), F('dl', "Driver's License #", 'text', { w: 1 }), F('dob', 'Date of Birth', 'date', { added: 1 }),
-                    G('injured2', 'Another injured party (the form has room for two)', [F('injuredParty', 'Injured Party', 'text', { w: 4 }), F('first', 'First Name', 'text', { w: 1 }), F('middle', 'Middle', 'text', { w: 1 }), F('last', 'Last'),
+                    G('injured2', 'Other injured parties (passengers and anyone else hurt in the vehicle): add as many as there were', [F('injuredParty', 'Injured Party', 'text', { w: 4 }), F('first', 'First Name', 'text', { w: 1 }), F('middle', 'Middle', 'text', { w: 1 }), F('last', 'Last'),
                         F('address', 'Address', 'text', { w: 4 }), F('city', 'City'), F('state', 'State', 'text', { w: 1 }), F('zip', 'Zip Code', 'text', { w: 1 }),
                         F('homePhone', 'Home #', 'phone'), F('cellPhone', 'Cell #', 'phone'), F('email', 'Email Address', 'email'),
-                        F('ssn', 'Social Security #', 'ssn'), F('dl', "Driver's License #", 'text', { w: 1 })], { min: 0, max: 1, add: '+ Add another injured party' }),
+                        F('ssn', 'Social Security #', 'ssn'), F('dl', "Driver's License #", 'text', { w: 1 })], { min: 0, max: Infinity, add: '+ Add another injured party / passenger' }),   // (no limit: a car can carry more than two)
                 ] },
                 { id: 'facts', title: 'Facts on the Incident', items: [
                     F('dol', 'Date of Injury', 'date'), F('time', 'Time of Day/Night', 'time'), F('dayOfWeek', 'Day of Week', 'text', { w: 1 }), F('weather', 'Weather Conditions', 'text', { w: 1 }),
@@ -1157,7 +1157,7 @@
                 vehicle: join([peek('dYear'), peek('dMake'), peek('dModel'), peek('dColor'), peek('dPlate') ? 'plate ' + peek('dPlate') : '']), notes: v('afDl') ? `Driver's license # ${v('afDl')}` : '',
                 dl: v('afDl'), street: v('afAddress'), city: v('afAddressCity'), state: v('afAddressState'), zip: v('afAddressZip'),
                 vehicleYmm: join([peek('dYear'), peek('dMake'), peek('dModel')]), color: peek('dColor'), plate: peek('dPlate') });
-            rows('injured2').forEach(x => party('Other', join([x.first, x.middle, x.last]), { phone: x.cellPhone || x.homePhone, contact: join([x.email, join([x.address, x.city, join([x.state, x.zip])], ', ')], ' · '),
+            rows('injured2').forEach(x => party(/passenger/i.test(x.injuredParty || '') ? 'Passenger' : 'Other', join([x.first, x.middle, x.last]), { phone: x.cellPhone || x.homePhone, contact: join([x.email, join([x.address, x.city, join([x.state, x.zip])], ', ')], ' · '),
                 notes: join(['Also injured in this incident (intake form).', x.ssn ? `SSN ${x.ssn}` : '', x.dl ? `Driver's license # ${x.dl}` : ''], ' '),
                 dl: x.dl, dob: x.dob, street: x.address, city: x.city, state: x.state, zip: x.zip }));
         }
