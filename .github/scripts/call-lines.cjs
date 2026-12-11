@@ -178,7 +178,7 @@ const mock = require(path.join(ROOT, 'mock-cases.js'));
         lines: [...document.querySelectorAll('.fdd-line')].map(r => [r.querySelector('.nm').childNodes[0].textContent.trim(), [...r.querySelectorAll('button')].map(b => b.textContent).join('|')]) }));
     if (!/Call Simulator/.test(home.title)) fail(`the panel is titled "${home.title}"`);
     if (home.secs.length !== 1 || !/Call lines/.test(home.secs[0]) || home.gone.length || home.results.join() !== '📊 Results and saved calls') fail(`the home screen should be the call lines only, with the way to the results: ${JSON.stringify({ secs: home.secs, gone: home.gone, buttons: home.results })}`);
-    if (home.tabs.length !== 8 || !home.tabs.includes('🛡 Claims & Adjusters') || !home.tabs.includes('🧑‍💼 EA / PA') || !home.tabs.includes('📋 Intake') || !home.tabs.includes('📘 Standard Training')) fail(`the Calls dropdown: ${home.tabs.join(', ')}`);
+    if (home.tabs.length !== 9 || !home.tabs.includes('💰 Closing Specialist') || !home.tabs.includes('🛡 Claims & Adjusters') || !home.tabs.includes('🧑‍💼 EA / PA') || !home.tabs.includes('📋 Intake') || !home.tabs.includes('📘 Standard Training')) fail(`the Calls dropdown: ${home.tabs.join(', ')}`);
     if (home.lines.length !== 4 || home.lines.some(l => l[1] !== 'Practice|Graded')) fail(`the Standard tab's lines don't each have Practice and Graded: ${JSON.stringify(home.lines)}`);
     await page.selectOption('#fdd-calls-view', 'EA');
     if (await page.locator('.fdd-line').count() !== 6) fail('the EA / PA tab doesn\'t list its 6 lines');
