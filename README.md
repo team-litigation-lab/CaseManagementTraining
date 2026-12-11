@@ -17,7 +17,9 @@ The sidebar no longer lists everyone's cases. Cases trainees save go into the **
 
 ## Training Library (mock cases)
 
-`mock-cases.js` holds **53 hardcoded, fictional personal-injury cases** (MC-01 … MC-53) built for Receptionist / Front Desk training and reused by the other programs. They are the same for everyone and live in code (not the database), so they can't be deleted. Trainers can edit them (below); the code keeps the originals.
+- **🧾 Closing Specialist files (MC-61 … MC-76):** sixteen settled cases in Disbursement, one per Closing Specialist trainee. The CS course (closingspecialisttraining) assigns each trainee a case; its Lien Desk plays the same case with its documents, and its activities open this file with `?mock=MC-xx&program=cs`. They are generated from the course's `js/ln-desk-cases.js` (same client, case number, settlements, providers and liens): change both together. The Liens tab, the Treatment facilities and the Doc Hub show what is **on file**, out-of-date bills and payoffs included, so the trainee verifies and corrects them (Liens tab: confirmed, final, reduction requested, negotiated, paid) and logs every request as a Note. **🔒 Trainer key** on the case banner (Admins only, like ☎ Caller scenarios) lists what should be fixed on the file (`key` in `mock-cases.js`).
+
+`mock-cases.js` holds **76 hardcoded, fictional personal-injury cases** (MC-01 … MC-76), first built for Receptionist / Front Desk training and reused by the other programs. MC-61 … MC-76 are the Closing Specialist files (below). They are the same for everyone and live in code (not the database), so they can't be deleted. Trainers can edit them (below); the code keeps the originals.
 
 - **Who sees it:** only **Admins**. They get the sidebar **📚 Training Library** button (browse every mock case by program). Trainees can't open the Training Library and never see its name. To them a mock case is an ordinary **case file**, tagged and bannered with its case number (e.g. `LSH-2026-MVA-901379`, not `MC-01`). They find it by searching the **Case Library**, and every way into the library (the case banner, `?library=1`) takes them there instead. Their Case Library has only the **All files** and **My cases** filters.
 - **Open one:** from a Case Library result (or, for Admins, **📚 Training Library** → *Open case*). It loads into the normal case editor across every tab (profile, police report, insurance, liens, treatment, property damage, litigation, finance, Doc Hub, notes, tasks), **view only**. Typing, Save, Archive, Update and autosave are all blocked, except on the Notes and Tasks tabs.
@@ -63,6 +65,7 @@ The sidebar no longer lists everyone's cases. Cases trainees save go into the **
     | Medical Summary & Demand | Treatment, Lost Wages, Demand, Doc Hub, Notes, Tasks, Liens |
     | EA / PA | Doc Hub, Notes, Tasks |
     | Property Damage | Parties Involved, Police Report, Insurance, Doc Hub, Notes, Tasks, Property Damage |
+    | Closing Specialist | Settlement, Liens, Doc Hub, Notes, Tasks |
 
     No program yet: view only, with Notes and Tasks. Litigation and Case Costs are view only for every program. Trainers (Admins) edit the whole library case, as above.
   - **Save Case** saves the trainee's work on the file as **their own case for it**, with a Case ID: one case per trainee per file (`content.trainingLibraryId`, e.g. `MC-04`). Reopening the file shows their saved work; later saves update the same case. It's never a draft: 🗄 Archive is hidden, and archiving or autosave saves the same case. The server keeps it to one (`/api/case-repository?library=MC-04` finds it, and a new case for a file they already have a case for updates that case), so a second tab can't make a second copy.

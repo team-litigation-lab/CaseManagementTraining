@@ -48,7 +48,8 @@
         intake: 'intake', cm: 'cm', casemanagement: 'cm', 'case-management': 'cm',
         ea: 'ea', pa: 'ea', eapa: 'ea', 'ea-pa': 'ea',
         md: 'md', medsum: 'md', 'medsum-demand': 'md', medsumanddemand: 'md', demand: 'md',
-        pd: 'pd', propertydamage: 'pd', 'property-damage': 'pd'
+        pd: 'pd', propertydamage: 'pd', 'property-damage': 'pd',
+        cs: 'cs', closing: 'cs', closingspecialist: 'cs', 'closing-specialist': 'cs', settlementandliens: 'cs'
     };
     function normProgram(p) {
         const k = String(p || '').trim().toLowerCase().replace(/\s+/g, '');
@@ -94,7 +95,8 @@
         cm: ['header', 'profile', 'parties', 'police', 'matrix', 'medical', 'wages', 'demand', 'settlement', 'adr', 'docs', 'notes', 'tasks', 'liens', 'pd'],
         md: ['medical', 'wages', 'demand', 'docs', 'notes', 'tasks', 'liens'],
         ea: ['docs', 'notes', 'tasks'],
-        pd: ['parties', 'police', 'matrix', 'docs', 'notes', 'tasks', 'pd']
+        pd: ['parties', 'police', 'matrix', 'docs', 'notes', 'tasks', 'pd'],
+        cs: ['settlement', 'liens', 'docs', 'notes', 'tasks']
     };
     const AREA_LABELS = { header: 'Case header', profile: 'Profile', parties: 'Parties Involved', police: 'Police Report', matrix: 'Insurance', liens: 'Liens',
         medical: 'Treatment', wages: 'Lost Wages', pd: 'Property Damage', demand: 'Demand', settlement: 'Settlement', adr: 'ADR', docs: 'Doc Hub', notes: 'Notes', tasks: 'Tasks' };
@@ -1189,6 +1191,8 @@
         const find = isAdmin() ? `<button onclick="openTrainingLibrary()">📚 Library</button>` : `<button onclick="focusCaseSearch()">🔍 Search cases</button>`;
         const calls = isAdmin() ? `<button onclick="openCallsPanel()">☎ Caller scenarios</button>` : '';   // trainers only
         // ⚖ Practice brief: the activities this file is built for. Trainees get it too — it is the brief, not the key.
+        // 🔒 Trainer key (Closing Specialist files): what should be fixed on this file. Trainers only, like the caller scenarios.
+        const key = isAdmin() && (c.key || []).length ? `<button onclick="openKeyPanel()" title="What the trainee should catch and fix on this file">🔒 Trainer key</button>` : '';
         const brief = (c.practice ? `<button onclick="openPracticePanel()" title="What this file is for: the conflict checks, what it teaches, and what good work looks like">⚖ Practice brief</button>` : '');
         const close = `<button onclick="closeMockCase()">✕ Close</button>`;
         const ed = edits[c.id];
@@ -1198,18 +1202,18 @@
         setTimeout(() => { b.querySelectorAll(':scope > span:not(.mb-tag):not(.mb-sp):not(.mb-ed)').forEach(s => { s.title = s.textContent.trim(); }); }, 0);
         if (mockEditing) {   // trainers: the library case, open to edit
             b.innerHTML = `<span class="mb-tag edit">TRAINING LIBRARY · EDITABLE · ${esc(fileRef(c))}</span><span>${who} — edit it like any case. <b>Save</b> saves it to the library for everyone; trainees work on it in their program's role. The practice calls on this file keep their own answers.</span>${edNote}<span class="mb-sp"></span>
-               ${brief}${calls}<button class="pri" onclick="saveLibraryEdit()">💾 Save to the library</button><button onclick="cancelLibraryEdit()">↺ Undo my changes</button>${ed ? `<button onclick="restoreLibraryOriginal()">↺ Restore the original</button>` : ''}${find}${close}`;
+               ${brief}${key}${calls}<button class="pri" onclick="saveLibraryEdit()">💾 Save to the library</button><button onclick="cancelLibraryEdit()">↺ Undo my changes</button>${ed ? `<button onclick="restoreLibraryOriginal()">↺ Restore the original</button>` : ''}${find}${close}`;
             return;
         }
         if (mockMine) {   // a trainee, in their program's role
             const p = currentProgram();
             b.innerHTML = `<span class="mb-tag edit">CASE FILE · ${esc(fileRef(c))}</span><span>${who} — as <b>${esc(programLabel(p))}</b> you can edit: ${esc(areaList(p))} (✎ tabs). The rest is view only. <b>Save Case</b> saves your work on this file as your own case; reopen the file any time to carry on.</span><span class="mb-sp"></span>
-               ${brief}${programSelect()}<button onclick="mockStartOver()" title="The file as it is, again (Save Case then replaces your saved work)">↺ Start over</button>${find}${close}`;
+               ${brief}${key}${programSelect()}<button onclick="mockStartOver()" title="The file as it is, again (Save Case then replaces your saved work)">↺ Start over</button>${find}${close}`;
             return;
         }
         if (isAdmin()) {   // a trainer whose library version couldn't load: view only for now
             b.innerHTML = `<span class="mb-tag">TRAINING LIBRARY · ${esc(fileRef(c))}</span><span>${who} — view only for now; you can add Notes and Tasks.</span>${edNote}<span class="mb-sp"></span>
-               ${brief}${calls}<button class="pri" onclick="openMockCase('${c.id}')">✎ Reopen to edit</button>${find}${close}`;
+               ${brief}${key}${calls}<button class="pri" onclick="openMockCase('${c.id}')">✎ Reopen to edit</button>${find}${close}`;
             return;
         }
         const why = viewReason === 'drill' ? 'view only during the drill; look things up the way you would on a live call'
@@ -1217,7 +1221,7 @@
             : currentProgram() ? `view only for ${esc(programLabel(currentProgram()))}: log the calls you take in Notes and Tasks`
             : 'view only until you choose your program (it decides what you can edit); you can add Notes and Tasks now';
         b.innerHTML = `<span class="mb-tag">CASE FILE · ${esc(fileRef(c))}</span><span>${who} — ${why}.</span><span class="mb-sp"></span>
-               ${brief}${viewReason === 'drill' ? '' : programSelect()}${find}${close}`;
+               ${brief}${key}${viewReason === 'drill' ? '' : programSelect()}${find}${close}`;
     }
 
     window.openMockCase = function (id, opts) {
@@ -1334,6 +1338,19 @@
             ${pr.brief ? `<div class="mpb-brief">${esc(pr.brief)}</div>` : ''}
             ${conflicts ? `<div class="mpb-sh">⚖ Conflict checks to run and document before the file is opened</div>${conflicts}` : ''}
             ${steps ? `<div class="mpb-sh">📘 The activities, in order</div>${steps}` : ''}
+            </div>`;
+        p.classList.add('open'); p.setAttribute('aria-hidden', 'false');
+    };
+
+    /* ---------- 🔒 trainer key side panel (trainers/Admins only): what should be fixed on a Closing Specialist file ---------- */
+    window.openKeyPanel = function () {
+        const c = mockId && findCase(mockId); const p = $id('mock-calls-panel'); if (!c || !p || !(c.key || []).length) return;
+        if (!isAdmin()) { closeCallsPanel(); return; }
+        p.innerHTML = `<div class="mcp-h"><div><div style="font-size:10px;color:#fca5a5;font-weight:800;letter-spacing:1px">${c.id} · TRAINER KEY</div><b>${esc(c.client.name)}</b></div>
+            <button onclick="closeCallsPanel()" style="background:none;border:1px solid #334155;color:#fff;border-radius:6px;padding:4px 9px;cursor:pointer">✕</button></div>
+            <div class="mcp-b">
+            <p style="font-size:11.5px;color:#64748b;margin:0 0 10px">Trainers only: trainees never see this. What the trainee should catch and fix on this file before the closing statement goes out. The Liens tab and the Doc Hub show what is on file, out-of-date figures included.</p>
+            <ol style="margin:0;padding-left:18px;font-size:13px;line-height:1.5">${c.key.map(k => `<li style="margin-bottom:8px">${esc(k)}</li>`).join('')}</ol>
             </div>`;
         p.classList.add('open'); p.setAttribute('aria-hidden', 'false');
     };
