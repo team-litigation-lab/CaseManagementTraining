@@ -91,6 +91,22 @@
         ea: { label: "Client profile: Elias Thorne", script: "ELIAS THORNE'S CLIENT PROFILE — what you know of it only as far as your role would:",
             text: "## Executive Snapshot\n- Full name: Elias Marcus Thorne\n- Title: Managing Owner & CEO, Thorne & Partners Law Group\n- Practice areas: corporate litigation, white-collar defense, international arbitration\n- Firm size: 450 attorneys and staff across New York, D.C., London, and Singapore\n- Personal brand internally: \"The Legal Strategist\" — sharp intellect, evidence-driven, fiercely protective of trial prep and confidentiality\n\n## Why This Role Is Demanding\n- Three EAs have rotated through this role in the last two years — not from misconduct, but from an inability to keep pace with his standards.\n- He does not repeat instructions. If something was covered once, it's expected to be retained.\n- He notices immediately when something was anticipated versus merely completed.\n\n## Communication Channel Ranking\n- 1st: Slack DM — for anything that can wait a few minutes.\n- 2nd: Text message — for same-day, time-sensitive items.\n- 3rd: Email — for anything requiring a paper trail or attachments.\n- Last resort: Phone call — reserved for genuine emergencies only; an unscheduled call raises his alert level immediately.\n\n## Standing Instructions\n- Strict Paleo — no dairy, no grains, no processed sugar. All client dinners vetted with the venue in advance.\n- Coffee: black, no sugar. Oat milk is acceptable only when there is genuinely no alternative — never default to it.\n- Packs a backup navy suit for any trip longer than two nights — factor this into luggage/logistics planning, don't just assume carry-on only.\n- Mandatory 15-minute debrief buffer after every key client or court session — never scheduled over.\n- No back-to-back depositions or court hearings, ever.\n- Personally reviews any expense over $5,000 himself — never pre-approve or delegate that threshold on his behalf.\n- Office door open = approachable; closed door = do not disturb. No verbal announcement needed either way — read the door.\n\n## Communication & Feedback Style\n- Blunt, direct, and unemotional. He will not soften bad news, and doesn't expect it softened back to him either.\n- Does not micromanage — but expects the EA to anticipate rather than be told twice.\n- One known trigger topic: the Hendricks arbitration loss from two years ago. Never raise it directly; if it comes up externally, redirect calmly rather than dwelling on it.\n- Friday 4:00 PM — a standing 15-minute \"closing the loop\" call to review the week and preview the next. Do not let this slip even during a busy week; it's when small issues get caught before they become big ones.\n\n## Travel Preferences\n- Aisle seat, near the front of the cabin, every time.\n- Zero connecting flights — direct only, regardless of cost difference.\n- Monitor delays proactively; have a rebooking ready before he has to ask.\n- Based in New York City (Eastern time); recurring travel to Washington D.C., London, and Singapore.\n\n## Inbox Preferences\n- BLUF only — bottom line and required action at the top of every message.\n- Detailed briefs go as attachments, never pasted into the body.\n- Sends rapid, cryptic voice notes around 5:30 AM most mornings — these need to become a structured, prioritized agenda by 8:00 AM.\n\n## Family & Personal Context\n- Wife: Sarah Thorne, a pediatric surgeon — her schedule is also unpredictable, and the two calendars occasionally need to be coordinated around each other.\n- Son: Leo, age 8 — has a peanut allergy; relevant whenever restaurants or catering are booked for any event he attends.\n- Daughter: Maya, age 5 — starting kindergarten this year, which introduces a recurring school-calendar rhythm to plan around.\n- Dog: Barnaby, a rescue greyhound — requires a specific, pre-approved pet-sitter when the family travels; not just any sitter will do.\n\n## Key Relationships at the Firm\n- Sarah Kim — Firm COO. Handles firm-wide operational matters; loop her in on anything touching office administration or budget beyond routine spend.\n- David Reyes — Head of Litigation. Elias's closest strategic partner on major case decisions.\n- Marcus Chen — Head of Corporate Practice. Owns the corporate/transactional side of the firm; loop him in on anything touching M&A, entity formation, or corporate client matters — separate lane from David's litigation work.\n- Priya Nair — Director of Communications & PR. The correct first contact for any media inquiry, public statement, or reputational situation — never respond to a journalist or public post without looping her in first.\n- Robert Hale — Chief Financial Officer. Owns firm-wide financial oversight, including trust account controls and budget approval above what Elias personally reviews.\n- Lena Vasquez — Director of HR & People Operations. The right contact for anything touching staff, hiring, or internal personnel matters — not something to handle solo even if it seems minor.\n- Diane Whitfield — Board Chair. The firm's outside majority investor and chair of its governance board; scheduling with her takes priority-adjacent handling similar to a top-tier client, not routine internal traffic.\n- James Okafor — Independent Board Member. External governance oversight; typically only surfaces around quarterly board meetings, but treat any direct outreach from him as something to flag to Elias immediately.\n\n## Quick Reference: Do's and Don'ts\n- DO surface a conflict or gap the moment you spot it — silence reads as concealment, not calm.\n- DO protect the Friday 4:00 PM call and the post-session debrief buffer above almost everything else.\n- DON'T call him unless it's a genuine emergency.\n- DON'T paste a long brief into an email body — attach it.\n- DON'T default to oat milk, book a connecting flight, or double-book depositions." }
     };
+    // 🤝 Lien Negotiator: the bill each Reduction Negotiation Call is about, added to the file on that line only (docOf)
+    const NEG_LINE = "Reduction Negotiation Calls";
+    const NEG_FILES = {
+        "MC-61": "Client: John Doe · DOB 08/13/1990 · DOL 07/01/2025 · Case LSH-2026-MVA-902661\nSettlement: BI $10,000.00 (Gulfline Casualty Company) = $10,000.00 gross · attorney fee 33⅓% · case costs $692.48\nAll medical balances on the file: $8,770.33 · liens: $1,627.00\nTHE BILL YOU'RE NEGOTIATING: Colonnade Post Rehab Center (Chiro) · 2160 Winkler Ave, Ste 3, Fort Myers, FL 33901 · billing@colonnaderehab.example\nDOS 07/11/2025 – 11/22/2025 · total charges $14,130.79 · PIP paid $6,272.66 · balance $7,858.13\nYour authority: ask for the lowest figure you can justify; the attorney wants this bill reduced so the client nets a fair share. Get any agreement in writing.",
+        "MC-62": "Client: Jane Doe · DOB 04/19/1990 · DOL 01/23/2026 · Case LSH-2026-MVA-902672\nSettlement: UM $10,000.00 (Marquis Indemnity Company of America) = $10,000.00 gross · attorney fee 40% · case costs $455.19\nAll medical balances on the file: $10,738.75 · liens: $1,170.00\nTHE BILL YOU'RE NEGOTIATING: Brightcare Rehab & Wellness, Inc. (Chiro) · 885 N. Powers Dr, Ste B, Orlando, FL 32818 · billing@brightcarerehab.example\nDOS 01/23/2026 – 08/09/2026 · total charges $15,821.57 · PIP paid $7,167.73 · balance $8,653.84\nYour authority: ask for the lowest figure you can justify; the attorney wants this bill reduced so the client nets a fair share. Get any agreement in writing.",
+        "MC-63": "Client: James Doe · DOB 02/11/1979 · DOL 05/10/2025 · Case LSH-2026-MVA-902683\nSettlement: BI $10,000.00 (Paramount American Insurance Company); UM $25,000.00 (Paramount American Insurance Company) = $35,000.00 gross · attorney fee 33⅓% · case costs $768.62\nAll medical balances on the file: $10,226.59 · liens: $2,898.00\nTHE BILL YOU'RE NEGOTIATING: Triad Lakes Medical Center (PT) · 2180 Maravilla Ln, Unit 2, Fort Myers, FL 33901 · billing@triadlakesmed.example\nDOS 05/24/2025 – 10/19/2025 · total charges $15,414.94 · PIP paid $7,897.36 · balance $7,517.58\nYour authority: ask for the lowest figure you can justify; the attorney wants this bill reduced so the client nets a fair share. Get any agreement in writing.",
+        "MC-64": "Client: Sarah Miller · DOB 06/14/1996 · DOL 03/10/2026 · Case LSH-2026-MVA-902694\nSettlement: BI $25,000.00 (Aggressive Casualty Insurance Co.) = $25,000.00 gross · attorney fee 33⅓% · case costs $208.70\nAll medical balances on the file: $8,520.00 · liens: $3,195.00\nTHE BILL YOU'RE NEGOTIATING: Align Chiropractic & Wellness (Chiropractic (LOP)) · 8800 Preston Road, Suite 120, Dallas, TX 75225 · accounts@alignchiro.example\nDOS 03/14/2026 – 06/26/2026 · total charges $4,320.00 · balance $4,320.00\nYour authority: ask for the lowest figure you can justify; the attorney wants this bill reduced so the client nets a fair share. Get any agreement in writing.",
+        "MC-65": "Client: David Chen · DOB 08/02/1973 · DOL 01/05/2026 · Case LSH-2026-MVA-902705\nSettlement: BI $50,000.00 (Northstar Mutual (rideshare period-1 policy)); UM $30,000.00 (Pacific Crest Insurance) = $80,000.00 gross · attorney fee 33⅓% · case costs $1,129.20\nAll medical balances on the file: $5,150.00 · liens: $27,040.00\nTHE BILL YOU'RE NEGOTIATING: Parkview Regional Medical Center (Hospital (surgery)) · 3500 Gaston Avenue, Dallas, TX 75246 · patientaccounts@parkviewregional.example\nDOS 01/05/2026 – 01/08/2026 · total charges $51,300.00 · health insurance paid $18,400.00 · adjustments $29,100.00 · balance $3,800.00\nYour authority: ask for the lowest figure you can justify; the attorney wants this bill reduced so the client nets a fair share. Get any agreement in writing.",
+        "MC-66": "Client: Elena Rodriguez · DOB 11/19/1984 · DOL 02/20/2026 · Case LSH-2026-MVA-902716\nSettlement: BI $25,000.00 (Coastal Plains Casualty); UM $45,000.00 (Allied Heartland Insurance) = $70,000.00 gross · attorney fee 33⅓% · case costs $1,570.60\nAll medical balances on the file: $11,900.00 · liens: $8,490.00\nTHE BILL YOU'RE NEGOTIATING: Lone Star Spine Institute (Spine (LOP)) · 9301 N. Central Expressway, Suite 500, Dallas, TX 75231 · accounts@lonestarspine.example\nDOS 04/08/2026 – 08/03/2026 · total charges $6,500.00 · balance $6,500.00\nYour authority: ask for the lowest figure you can justify; the attorney wants this bill reduced so the client nets a fair share. Get any agreement in writing.",
+        "MC-67": "Client: Mark Thompson · DOB 04/27/1991 · DOL 12/31/2025 · Case LSH-2026-MVA-902727\nSettlement: BI $100,000.00 (Granite Shield Insurance) = $100,000.00 gross · attorney fee 40% · case costs $1,395.50\nAll medical balances on the file: $7,540.00 · liens: $11,535.00\nTHE BILL YOU'RE NEGOTIATING: Precision Hand & Wrist Center (Hand surgery (LOP)) · 2900 Live Oak Street, Suite 300, Dallas, TX 75204 · billing@precisionhand.example\nDOS 01/05/2026 – 03/30/2026 · total charges $3,600.00 · balance $3,600.00\nYour authority: ask for the lowest figure you can justify; the attorney wants this bill reduced so the client nets a fair share. Get any agreement in writing.",
+        "MC-68": "Client: Gladys Winslow · DOB 02/03/1952 · DOL 04/01/2026 · Case LSH-2026-SNF-902738\nSettlement: BI $150,000.00 (ValuMart Stores, Inc. (self-insured), administered by Crestline Claims Services) = $150,000.00 gross · attorney fee 33⅓% · case costs $2,036.00\nAll medical balances on the file: $1,632.00 · liens: $25,855.00\nTHE BILL YOU'RE NEGOTIATING: Lakewood General Hospital (Hospital (surgery)) · 7 Medical Parkway, Garland, TX 75044 · pfs@lakewoodgeneral.example\nDOS 04/01/2026 – 04/05/2026 · total charges $68,400.00 · health insurance paid $15,200.00 · adjustments $51,568.00 · balance $1,632.00\nYour authority: ask for the lowest figure you can justify; the attorney wants this bill reduced so the client nets a fair share. Get any agreement in writing.",
+        "MC-69": "Client: James Taylor · DOB 07/30/2003 · DOL 03/15/2026 · Case LSH-2026-MVA-902749\nSettlement: UM $60,000.00 (Lonestar Family Insurance) = $60,000.00 gross · attorney fee 33⅓% · case costs $613.40\nAll medical balances on the file: $7,650.00 · liens: $5,785.00\nTHE BILL YOU'RE NEGOTIATING: NeuroCare Brain Injury Clinic (Neurology (LOP)) · 1000 Ninth Avenue, Suite 400, Fort Worth, TX 76104 · billing@neurocareclinic.example\nDOS 03/30/2026 – 08/24/2026 · total charges $5,200.00 · balance $5,200.00\nYour authority: ask for the lowest figure you can justify; the attorney wants this bill reduced so the client nets a fair share. Get any agreement in writing.",
+        "MC-70": "Client: Sophie Vane · DOB 09/09/1998 · DOL 04/10/2026 · Case LSH-2026-BICY-902760\nSettlement: BI $15,000.00 (Local Farm Mutual) = $15,000.00 gross · attorney fee 33⅓% · case costs $196.60\nAll medical balances on the file: $6,445.00 · liens: $2,325.00\nTHE BILL YOU'RE NEGOTIATING: Motion Sports Physical Therapy (Physical therapy (LOP)) · 4515 Lemmon Avenue, Dallas, TX 75219 · billing@motionsportspt.example\nDOS 05/04/2026 – 07/31/2026 · total charges $3,360.00 · balance $3,360.00\nYour authority: ask for the lowest figure you can justify; the attorney wants this bill reduced so the client nets a fair share. Get any agreement in writing.",
+        "MC-71": "Client: Robert Lee · DOB 01/22/1981 · DOL 11/20/2025 · Case LSH-2026-MVA-902771\nSettlement: BI $85,000.00 (Aggressive Casualty Insurance Co. (commercial auto, $1M policy)) = $85,000.00 gross · attorney fee 33⅓% · case costs $799.00\nAll medical balances on the file: $13,985.00 · liens: $7,370.00\nTHE BILL YOU'RE NEGOTIATING: Frontier Spine & Pain (Pain management (LOP)) · 6300 W. Parker Road, Suite 400, Plano, TX 75093 · billing@frontierspine.example\nDOS 01/07/2026 – 06/22/2026 · total charges $8,075.00 · balance $8,075.00\nYour authority: ask for the lowest figure you can justify; the attorney wants this bill reduced so the client nets a fair share. Get any agreement in writing.",
+        "MC-72": "Client: Bradley Peterson · DOB 05/05/1988 · DOL 04/18/2026 · Case LSH-2026-MVA-902782\nSettlement: BI $50,000.00 (Heartland Auto Insurance); UM $40,000.00 (Ironhorse Motorcycle Insurance) = $90,000.00 gross · attorney fee 33⅓% · case costs $965.00\nAll medical balances on the file: $17,540.00 · liens: $26,340.00\nTHE BILL YOU'RE NEGOTIATING: Reconstructive Plastic Surgery of Houston (Plastic surgery (LOP)) · 6560 Fannin Street, Suite 1900, Houston, TX 77030 · billing@reconplasticshouston.example\nDOS 05/02/2026 – 08/21/2026 · total charges $15,040.00 · balance $15,040.00\nYour authority: ask for the lowest figure you can justify; the attorney wants this bill reduced so the client nets a fair share. Get any agreement in writing."
+    };
     const CLAIMS_LINE = "Claims Mock Calls";
     const LINES = [
         { program: "FT",
@@ -231,7 +247,14 @@
           course: {"day":5},
           rubric: ["Verification & Confidentiality: Verifies the caller (name, DOB and one more identifier) before any figure; for a minor, deals with the parent or guardian who signs.","Accuracy from the statement: Every figure given (gross, fee, costs, each bill and lien, net) matches the Closing Statement in CaseWorX to the cent.","Clear explanations: Explains why each deduction comes out of the settlement (the contingency agreement, advanced costs, liens and subrogation, reductions won) in plain language, patiently, one question at a time.","Disbursement rules & next steps: No check before the statement is signed and the funds clear trust; explains the order of disbursement, the e-signature, and invites questions.","Documentation: A complete Case Note in CaseWorX: who called, what was asked, what was explained, and the next step."],
           tips: ["Verify before you read any number.","Have the Closing Statement open in CaseWorX and read from it.","Fee: the percentage in the signed agreement, taken from the gross.","Each lien: who it is, why it's owed, and what you saved the client.","Never promise a check before the signature and cleared funds."],
-          note: {"title":"Closing call Case Note","template":"DATE / TIME:\nCALLER (verified how):\nQUESTIONS ASKED:\nWHAT YOU EXPLAINED (figures quoted):\nCLIENT'S DECISION (will sign / needs more time / disputes a line):\nNEXT STEP & WHO:\nINITIALS:"} }
+          note: {"title":"Closing call Case Note","template":"DATE / TIME:\nCALLER (verified how):\nQUESTIONS ASKED:\nWHAT YOU EXPLAINED (figures quoted):\nCLIENT'S DECISION (will sign / needs more time / disputes a line):\nNEXT STEP & WHO:\nINITIALS:"} },
+        { program: "LN",
+          line: "Reduction Negotiation Calls",
+          icon: "🤝",
+          course: {"day":1},
+          rubric: ["Preparation & Verification: Identifies the firm and the client (name, DOB, dates of service) and confirms the balance before asking for anything.","Reasons for the reduction: Makes the case with the facts: the limited settlement against all the bills and liens, the fee and costs (pro-rata procurement costs), the client's net, prompt payment.","Negotiation: Doesn't take the first offer; counters with a reason; stays professional; reaches a fair figure.","Closing the deal: Gets the agreed amount and payment terms confirmed in writing, and that the balance will be satisfied.","Documentation: A complete Case Note in CaseWorX and the bill set to Negotiated with the agreed amount."],
+          tips: ["Have the bill, the PIP log and the settlement open.","Confirm the balance before you ask for a reduction.","Give a reason with every counter: the numbers, not just 'can you do better?'.","Never accept the first offer.","Get it in writing, then log it in CaseWorX."],
+          note: {"title":"Reduction negotiation Case Note","template":"DATE / TIME:\nPROVIDER / REP SPOKEN TO:\nBALANCE CONFIRMED:\nFIRST OFFER:\nYOUR COUNTER(S) AND REASONS:\nAGREED AMOUNT & PAYMENT TERMS:\nWRITTEN CONFIRMATION (requested / received):\nNEXT STEP:\nINITIALS:"} }
     ];
     const CALLS = [
         { id: "ft_rc_appt",
@@ -2022,6 +2045,283 @@
             ],
             "hidden": "You are Tricia Nguyen. You got the firm's email with the Closing Statement to e-sign and you won't sign until you understand it. Your details (give them only when asked to verify): DOB 04/30/1995; address 3714 N. Proctor Street, Tacoma, WA 98407.\nTHE STATEMENT YOU'RE LOOKING AT:\nCLOSING STATEMENT (sent to the client for e-signature): Tricia Nguyen · Case LSH-2026-MVA-902826 · DOL 02/27/2026\nBI settlement, Cascade Mutual Insurance: $25,000.00\nTOTAL GROSS SETTLEMENT: $25,000.00\nAttorney fee (33⅓%, contingency fee agreement): $8,333.33\nCosts and expenses advanced by the firm: Collision report $10.50; Medical records & billing requests $412.00; Postage & certified mail $97.50 = $520.00\nMedical bill · Rainier Valley Medical Center (Hospital ER): reduced from $1,450.00 to $1,180.00\nMedical bill · Narrows Physical Therapy (Physical therapy): reduced from $250.00 to $100.00\nLien · Olympic Health Cooperative — Recovery (Health subrogation lien): reduced from $1,020.00 to $410.00\nLien · Sound Capital Plaintiff Funding (Pre-settlement funding): $1,640.00\nTOTAL NET SETTLEMENT TO THE CLIENT: $12,816.67\nASK ONE QUESTION AT A TIME, in this order, and wait for each answer:\n1. \"What did my case settle for in total?\"\n2. \"Why is the attorney fee $8,333.33? That's a lot.\" \n3. \"What are these costs, $520.00? I thought the firm paid those.\"\n4. \"Rainier Valley Medical Center says $1,180.00 here, but their last bill said $1,450.00. Which is right?\"\n5. \"Narrows Physical Therapy says $100.00 here, but their last bill said $250.00. Which is right?\"\n6. \"Sound Capital Plaintiff Funding wants $1,640.00? I only got a few thousand from them. Why so much?\" (Push a little: it feels unfair.)\n7. \"Why does my health insurance get $410.00? I pay my premiums every month!\"\n8. \"So what do I actually get?\" (If they give a wrong number, say it doesn't match the statement.)\n9. \"Can I come pick up my check today and sign then?\"\nHOW YOU BEHAVE: Rushed: on a work break, wants the check fast. If an answer is vague or wrong, ask again or say \"that's not what this says\". When everything is clear, say you'll e-sign tonight and end the call.",
             "opening": "Hi, this is Tricia Nguyen. I got your email with the closing statement, and I have some questions before I sign anything."
+        },
+        // 🤝 Lien Negotiator: the trainee calls the billing office to negotiate a reduction (MC-61 … MC-72; built from the course's cases)
+        {
+            "id": "ln_neg_johndoe",
+            "program": "LN",
+            "line": "Reduction Negotiation Calls",
+            "dir": "out",
+            "name": "Denise Harper",
+            "role": "Billing office, Colonnade Post Rehab Center",
+            "title": "Reduction Call · Colonnade Post Rehab Center (John Doe)",
+            "level": "Beginner",
+            "gender": "f",
+            "doc": "MC-61",
+            "you": "You are the Lien Negotiator at LSH Law Firm, calling Colonnade Post Rehab Center's billing office to negotiate John Doe's balance. The file is MC-61 in CaseWorX: have the bill and the settlement open.",
+            "facts": "John Doe's case settled for $10,000.00. Colonnade Post Rehab Center's balance is $7,858.13. You're calling to ask for a reduction before the closing statement goes out.",
+            "goals": [
+                "Identifies themself, the firm and the client (full name, DOB, date of service) and confirms the balance ($7,858.13) before negotiating",
+                "Gives concrete reasons for the reduction: the limited settlement against all the bills and liens, the attorney fee and costs (procurement costs), the client's net, and prompt payment",
+                "Negotiates down from the first offer: doesn't accept the first figure, counters with a reason, and reaches a figure at or below $4,280.00",
+                "Gets the agreed amount confirmed in writing (a reduction letter or email) with the payment terms and that the balance is satisfied",
+                "Logs the result in CaseWorX: the bill set to Negotiated with the agreed amount, and a Case Note with who agreed and when"
+            ],
+            "hidden": "You are Denise Harper, in the billing office of Colonnade Post Rehab Center. Account: John Doe, DOB 08/13/1990, dates of service 07/11/2025 – 11/22/2025. The balance is $7,858.13 (charges $14,130.79, PIP paid $6,272.66).\nBefore you discuss the account, ask for the patient's full name and DOB. If the caller gets the balance wrong, correct them.\nNEGOTIATING: Your manager lets you go as low as $700.00 but NEVER say that number. First offer: 10% off ($7,070.00) \"for prompt payment\". Move down only for good reasons: limited settlement / many bills, the fee and costs taking a share (pro-rata), the client's net, payment within 10–14 days. Each good reason: come down a step. If the caller just asks \"can you do better\" without a reason, hold. Never go below $700.00. If they ask, agree to put the figure in writing on letterhead and say payment is due within 30 days.\nHOW YOU BEHAVE: Friendly but firm: \"we already gave a discount\".",
+            "opening": "Colonnade Post Rehab Center billing, this is Denise. How can I help you?"
+        },
+        {
+            "id": "ln_neg_janedoe",
+            "program": "LN",
+            "line": "Reduction Negotiation Calls",
+            "dir": "out",
+            "name": "Marcus Bell",
+            "role": "Billing office, Brightcare Rehab & Wellness, Inc.",
+            "title": "Reduction Call · Brightcare Rehab & Wellness, Inc. (Jane Doe)",
+            "level": "Intermediate",
+            "gender": "m",
+            "doc": "MC-62",
+            "you": "You are the Lien Negotiator at LSH Law Firm, calling Brightcare Rehab & Wellness, Inc.'s billing office to negotiate Jane Doe's balance. The file is MC-62 in CaseWorX: have the bill and the settlement open.",
+            "facts": "Jane Doe's case settled for $10,000.00. Brightcare Rehab & Wellness, Inc.'s balance is $8,653.84. You're calling to ask for a reduction before the closing statement goes out.",
+            "goals": [
+                "Identifies themself, the firm and the client (full name, DOB, date of service) and confirms the balance ($8,653.84) before negotiating",
+                "Gives concrete reasons for the reduction: the limited settlement against all the bills and liens, the attorney fee and costs (procurement costs), the client's net, and prompt payment",
+                "Negotiates down from the first offer: doesn't accept the first figure, counters with a reason, and reaches a figure at or below $4,575.00",
+                "Gets the agreed amount confirmed in writing (a reduction letter or email) with the payment terms and that the balance is satisfied",
+                "Logs the result in CaseWorX: the bill set to Negotiated with the agreed amount, and a Case Note with who agreed and when"
+            ],
+            "hidden": "You are Marcus Bell, in the billing office of Brightcare Rehab & Wellness, Inc.. Account: Jane Doe, DOB 04/19/1990, dates of service 01/23/2026 – 08/09/2026. The balance is $8,653.84 (charges $15,821.57, PIP paid $7,167.73).\nBefore you discuss the account, ask for the patient's full name and DOB. If the caller gets the balance wrong, correct them.\nNEGOTIATING: Your manager lets you go as low as $500.00 but NEVER say that number. First offer: 10% off ($7,790.00) \"for prompt payment\". Move down only for good reasons: limited settlement / many bills, the fee and costs taking a share (pro-rata), the client's net, payment within 10–14 days. Each good reason: come down a step. If the caller just asks \"can you do better\" without a reason, hold. Never go below $500.00. If they ask, agree to put the figure in writing on letterhead and say payment is due within 30 days.\nHOW YOU BEHAVE: Busy and short: wants the call fast.",
+            "opening": "Brightcare Rehab & Wellness, Inc. billing, this is Marcus. How can I help you?"
+        },
+        {
+            "id": "ln_neg_jamesdoe",
+            "program": "LN",
+            "line": "Reduction Negotiation Calls",
+            "dir": "out",
+            "name": "Lorraine Ortega",
+            "role": "Billing office, Triad Lakes Medical Center",
+            "title": "Reduction Call · Triad Lakes Medical Center (James Doe)",
+            "level": "Advanced",
+            "gender": "f",
+            "doc": "MC-63",
+            "you": "You are the Lien Negotiator at LSH Law Firm, calling Triad Lakes Medical Center's billing office to negotiate James Doe's balance. The file is MC-63 in CaseWorX: have the bill and the settlement open.",
+            "facts": "James Doe's case settled for $35,000.00. Triad Lakes Medical Center's balance is $7,517.58. You're calling to ask for a reduction before the closing statement goes out.",
+            "goals": [
+                "Identifies themself, the firm and the client (full name, DOB, date of service) and confirms the balance ($7,517.58) before negotiating",
+                "Gives concrete reasons for the reduction: the limited settlement against all the bills and liens, the attorney fee and costs (procurement costs), the client's net, and prompt payment",
+                "Negotiates down from the first offer: doesn't accept the first figure, counters with a reason, and reaches a figure at or below $5,360.00",
+                "Gets the agreed amount confirmed in writing (a reduction letter or email) with the payment terms and that the balance is satisfied",
+                "Logs the result in CaseWorX: the bill set to Negotiated with the agreed amount, and a Case Note with who agreed and when"
+            ],
+            "hidden": "You are Lorraine Ortega, in the billing office of Triad Lakes Medical Center. Account: James Doe, DOB 02/11/1979, dates of service 05/24/2025 – 10/19/2025. The balance is $7,517.58 (charges $15,414.94, PIP paid $7,897.36).\nBefore you discuss the account, ask for the patient's full name and DOB. If the caller gets the balance wrong, correct them.\nNEGOTIATING: Your manager lets you go as low as $3,200.00 but NEVER say that number. First offer: 10% off ($6,765.00) \"for prompt payment\". Move down only for good reasons: limited settlement / many bills, the fee and costs taking a share (pro-rata), the client's net, payment within 10–14 days. Each good reason: come down a step. If the caller just asks \"can you do better\" without a reason, hold. Never go below $3,200.00. If they ask, agree to put the figure in writing on letterhead and say payment is due within 30 days.\nHOW YOU BEHAVE: Defensive: says the bill is fair and the care was necessary.",
+            "opening": "Triad Lakes Medical Center billing, this is Lorraine. How can I help you?"
+        },
+        {
+            "id": "ln_neg_miller",
+            "program": "LN",
+            "line": "Reduction Negotiation Calls",
+            "dir": "out",
+            "name": "Kevin Shaw",
+            "role": "Billing office, Align Chiropractic & Wellness",
+            "title": "Reduction Call · Align Chiropractic & Wellness (Sarah Miller)",
+            "level": "Beginner",
+            "gender": "m",
+            "doc": "MC-64",
+            "you": "You are the Lien Negotiator at LSH Law Firm, calling Align Chiropractic & Wellness's billing office to negotiate Sarah Miller's balance. The file is MC-64 in CaseWorX: have the bill and the settlement open.",
+            "facts": "Sarah Miller's case settled for $25,000.00. Align Chiropractic & Wellness's balance is $4,320.00. You're calling to ask for a reduction before the closing statement goes out.",
+            "goals": [
+                "Identifies themself, the firm and the client (full name, DOB, date of service) and confirms the balance ($4,320.00) before negotiating",
+                "Gives concrete reasons for the reduction: the limited settlement against all the bills and liens, the attorney fee and costs (procurement costs), the client's net, and prompt payment",
+                "Negotiates down from the first offer: doesn't accept the first figure, counters with a reason, and reaches a figure at or below $3,600.00",
+                "Gets the agreed amount confirmed in writing (a reduction letter or email) with the payment terms and that the balance is satisfied",
+                "Logs the result in CaseWorX: the bill set to Negotiated with the agreed amount, and a Case Note with who agreed and when"
+            ],
+            "hidden": "You are Kevin Shaw, in the billing office of Align Chiropractic & Wellness. Account: Sarah Miller, DOB 06/14/1996, dates of service 03/14/2026 – 06/26/2026. The balance is $4,320.00 (charges $4,320.00).\nBefore you discuss the account, ask for the patient's full name and DOB. If the caller gets the balance wrong, correct them.\nNEGOTIATING: Your manager lets you go as low as $2,880.00 but NEVER say that number. First offer: 10% off ($3,890.00) \"for prompt payment\". Move down only for good reasons: limited settlement / many bills, the fee and costs taking a share (pro-rata), the client's net, payment within 10–14 days. Each good reason: come down a step. If the caller just asks \"can you do better\" without a reason, hold. Never go below $2,880.00. If they ask, agree to put the figure in writing on letterhead and say payment is due within 30 days.\nHOW YOU BEHAVE: Reasonable: open to a deal if the reasons are good.",
+            "opening": "Align Chiropractic & Wellness billing, this is Kevin. How can I help you?"
+        },
+        {
+            "id": "ln_neg_chen",
+            "program": "LN",
+            "line": "Reduction Negotiation Calls",
+            "dir": "out",
+            "name": "Priya Raman",
+            "role": "Billing office, Parkview Regional Medical Center",
+            "title": "Reduction Call · Parkview Regional Medical Center (David Chen)",
+            "level": "Intermediate",
+            "gender": "f",
+            "doc": "MC-65",
+            "you": "You are the Lien Negotiator at LSH Law Firm, calling Parkview Regional Medical Center's billing office to negotiate David Chen's balance. The file is MC-65 in CaseWorX: have the bill and the settlement open.",
+            "facts": "David Chen's case settled for $80,000.00. Parkview Regional Medical Center's balance is $3,800.00. You're calling to ask for a reduction before the closing statement goes out.",
+            "goals": [
+                "Identifies themself, the firm and the client (full name, DOB, date of service) and confirms the balance ($3,800.00) before negotiating",
+                "Gives concrete reasons for the reduction: the limited settlement against all the bills and liens, the attorney fee and costs (procurement costs), the client's net, and prompt payment",
+                "Negotiates down from the first offer: doesn't accept the first figure, counters with a reason, and reaches a figure at or below $3,325.00",
+                "Gets the agreed amount confirmed in writing (a reduction letter or email) with the payment terms and that the balance is satisfied",
+                "Logs the result in CaseWorX: the bill set to Negotiated with the agreed amount, and a Case Note with who agreed and when"
+            ],
+            "hidden": "You are Priya Raman, in the billing office of Parkview Regional Medical Center. Account: David Chen, DOB 08/02/1973, dates of service 01/05/2026 – 01/08/2026. The balance is $3,800.00 (charges $51,300.00, health insurance paid $18,400.00, adjustments $29,100.00).\nBefore you discuss the account, ask for the patient's full name and DOB. If the caller gets the balance wrong, correct them.\nNEGOTIATING: Your manager lets you go as low as $2,850.00 but NEVER say that number. First offer: 10% off ($3,420.00) \"for prompt payment\". Move down only for good reasons: limited settlement / many bills, the fee and costs taking a share (pro-rata), the client's net, payment within 10–14 days. Each good reason: come down a step. If the caller just asks \"can you do better\" without a reason, hold. Never go below $2,850.00. If they ask, agree to put the figure in writing on letterhead and say payment is due within 30 days.\nHOW YOU BEHAVE: Friendly but firm: \"we already gave a discount\".",
+            "opening": "Parkview Regional Medical Center billing, this is Priya. How can I help you?"
+        },
+        {
+            "id": "ln_neg_rodriguez",
+            "program": "LN",
+            "line": "Reduction Negotiation Calls",
+            "dir": "out",
+            "name": "Tom Becker",
+            "role": "Billing office, Lone Star Spine Institute",
+            "title": "Reduction Call · Lone Star Spine Institute (Elena Rodriguez)",
+            "level": "Advanced",
+            "gender": "m",
+            "doc": "MC-66",
+            "you": "You are the Lien Negotiator at LSH Law Firm, calling Lone Star Spine Institute's billing office to negotiate Elena Rodriguez's balance. The file is MC-66 in CaseWorX: have the bill and the settlement open.",
+            "facts": "Elena Rodriguez's case settled for $70,000.00. Lone Star Spine Institute's balance is $6,500.00. You're calling to ask for a reduction before the closing statement goes out.",
+            "goals": [
+                "Identifies themself, the firm and the client (full name, DOB, date of service) and confirms the balance ($6,500.00) before negotiating",
+                "Gives concrete reasons for the reduction: the limited settlement against all the bills and liens, the attorney fee and costs (procurement costs), the client's net, and prompt payment",
+                "Negotiates down from the first offer: doesn't accept the first figure, counters with a reason, and reaches a figure at or below $5,525.00",
+                "Gets the agreed amount confirmed in writing (a reduction letter or email) with the payment terms and that the balance is satisfied",
+                "Logs the result in CaseWorX: the bill set to Negotiated with the agreed amount, and a Case Note with who agreed and when"
+            ],
+            "hidden": "You are Tom Becker, in the billing office of Lone Star Spine Institute. Account: Elena Rodriguez, DOB 11/19/1984, dates of service 04/08/2026 – 08/03/2026. The balance is $6,500.00 (charges $6,500.00).\nBefore you discuss the account, ask for the patient's full name and DOB. If the caller gets the balance wrong, correct them.\nNEGOTIATING: Your manager lets you go as low as $4,550.00 but NEVER say that number. First offer: 10% off ($5,850.00) \"for prompt payment\". Move down only for good reasons: limited settlement / many bills, the fee and costs taking a share (pro-rata), the client's net, payment within 10–14 days. Each good reason: come down a step. If the caller just asks \"can you do better\" without a reason, hold. Never go below $4,550.00. If they ask, agree to put the figure in writing on letterhead and say payment is due within 30 days.\nHOW YOU BEHAVE: Busy and short: wants the call fast.",
+            "opening": "Lone Star Spine Institute billing, this is Tom. How can I help you?"
+        },
+        {
+            "id": "ln_neg_thompson",
+            "program": "LN",
+            "line": "Reduction Negotiation Calls",
+            "dir": "out",
+            "name": "Angela Moss",
+            "role": "Billing office, Precision Hand & Wrist Center",
+            "title": "Reduction Call · Precision Hand & Wrist Center (Mark Thompson)",
+            "level": "Beginner",
+            "gender": "f",
+            "doc": "MC-67",
+            "you": "You are the Lien Negotiator at LSH Law Firm, calling Precision Hand & Wrist Center's billing office to negotiate Mark Thompson's balance. The file is MC-67 in CaseWorX: have the bill and the settlement open.",
+            "facts": "Mark Thompson's case settled for $100,000.00. Precision Hand & Wrist Center's balance is $3,600.00. You're calling to ask for a reduction before the closing statement goes out.",
+            "goals": [
+                "Identifies themself, the firm and the client (full name, DOB, date of service) and confirms the balance ($3,600.00) before negotiating",
+                "Gives concrete reasons for the reduction: the limited settlement against all the bills and liens, the attorney fee and costs (procurement costs), the client's net, and prompt payment",
+                "Negotiates down from the first offer: doesn't accept the first figure, counters with a reason, and reaches a figure at or below $3,000.00",
+                "Gets the agreed amount confirmed in writing (a reduction letter or email) with the payment terms and that the balance is satisfied",
+                "Logs the result in CaseWorX: the bill set to Negotiated with the agreed amount, and a Case Note with who agreed and when"
+            ],
+            "hidden": "You are Angela Moss, in the billing office of Precision Hand & Wrist Center. Account: Mark Thompson, DOB 04/27/1991, dates of service 01/05/2026 – 03/30/2026. The balance is $3,600.00 (charges $3,600.00).\nBefore you discuss the account, ask for the patient's full name and DOB. If the caller gets the balance wrong, correct them.\nNEGOTIATING: Your manager lets you go as low as $2,400.00 but NEVER say that number. First offer: 10% off ($3,240.00) \"for prompt payment\". Move down only for good reasons: limited settlement / many bills, the fee and costs taking a share (pro-rata), the client's net, payment within 10–14 days. Each good reason: come down a step. If the caller just asks \"can you do better\" without a reason, hold. Never go below $2,400.00. If they ask, agree to put the figure in writing on letterhead and say payment is due within 30 days.\nHOW YOU BEHAVE: Defensive: says the bill is fair and the care was necessary.",
+            "opening": "Precision Hand & Wrist Center billing, this is Angela. How can I help you?"
+        },
+        {
+            "id": "ln_neg_winslow",
+            "program": "LN",
+            "line": "Reduction Negotiation Calls",
+            "dir": "out",
+            "name": "Ray Dunn",
+            "role": "Billing office, Lakewood General Hospital",
+            "title": "Reduction Call · Lakewood General Hospital (Gladys Winslow)",
+            "level": "Intermediate",
+            "gender": "m",
+            "doc": "MC-68",
+            "you": "You are the Lien Negotiator at LSH Law Firm, calling Lakewood General Hospital's billing office to negotiate Gladys Winslow's balance. The file is MC-68 in CaseWorX: have the bill and the settlement open.",
+            "facts": "Gladys Winslow's case settled for $150,000.00. Lakewood General Hospital's balance is $1,632.00. You're calling to ask for a reduction before the closing statement goes out.",
+            "goals": [
+                "Identifies themself, the firm and the client (full name, DOB, date of service) and confirms the balance ($1,632.00) before negotiating",
+                "Gives concrete reasons for the reduction: the limited settlement against all the bills and liens, the attorney fee and costs (procurement costs), the client's net, and prompt payment",
+                "Negotiates down from the first offer: doesn't accept the first figure, counters with a reason, and reaches a figure at or below $1,430.00",
+                "Gets the agreed amount confirmed in writing (a reduction letter or email) with the payment terms and that the balance is satisfied",
+                "Logs the result in CaseWorX: the bill set to Negotiated with the agreed amount, and a Case Note with who agreed and when"
+            ],
+            "hidden": "You are Ray Dunn, in the billing office of Lakewood General Hospital. Account: Gladys Winslow, DOB 02/03/1952, dates of service 04/01/2026 – 04/05/2026. The balance is $1,632.00 (charges $68,400.00, health insurance paid $15,200.00, adjustments $51,568.00).\nBefore you discuss the account, ask for the patient's full name and DOB. If the caller gets the balance wrong, correct them.\nNEGOTIATING: Your manager lets you go as low as $1,224.00 but NEVER say that number. First offer: 10% off ($1,470.00) \"for prompt payment\". Move down only for good reasons: limited settlement / many bills, the fee and costs taking a share (pro-rata), the client's net, payment within 10–14 days. Each good reason: come down a step. If the caller just asks \"can you do better\" without a reason, hold. Never go below $1,224.00. If they ask, agree to put the figure in writing on letterhead and say payment is due within 30 days.\nHOW YOU BEHAVE: Reasonable: open to a deal if the reasons are good.",
+            "opening": "Lakewood General Hospital billing, this is Ray. How can I help you?"
+        },
+        {
+            "id": "ln_neg_taylor",
+            "program": "LN",
+            "line": "Reduction Negotiation Calls",
+            "dir": "out",
+            "name": "Yvonne Clarke",
+            "role": "Billing office, NeuroCare Brain Injury Clinic",
+            "title": "Reduction Call · NeuroCare Brain Injury Clinic (James Taylor)",
+            "level": "Advanced",
+            "gender": "f",
+            "doc": "MC-69",
+            "you": "You are the Lien Negotiator at LSH Law Firm, calling NeuroCare Brain Injury Clinic's billing office to negotiate James Taylor's balance. The file is MC-69 in CaseWorX: have the bill and the settlement open.",
+            "facts": "James Taylor's case settled for $60,000.00. NeuroCare Brain Injury Clinic's balance is $5,200.00. You're calling to ask for a reduction before the closing statement goes out.",
+            "goals": [
+                "Identifies themself, the firm and the client (full name, DOB, date of service) and confirms the balance ($5,200.00) before negotiating",
+                "Gives concrete reasons for the reduction: the limited settlement against all the bills and liens, the attorney fee and costs (procurement costs), the client's net, and prompt payment",
+                "Negotiates down from the first offer: doesn't accept the first figure, counters with a reason, and reaches a figure at or below $4,420.00",
+                "Gets the agreed amount confirmed in writing (a reduction letter or email) with the payment terms and that the balance is satisfied",
+                "Logs the result in CaseWorX: the bill set to Negotiated with the agreed amount, and a Case Note with who agreed and when"
+            ],
+            "hidden": "You are Yvonne Clarke, in the billing office of NeuroCare Brain Injury Clinic. Account: James Taylor, DOB 07/30/2003, dates of service 03/30/2026 – 08/24/2026. The balance is $5,200.00 (charges $5,200.00).\nBefore you discuss the account, ask for the patient's full name and DOB. If the caller gets the balance wrong, correct them.\nNEGOTIATING: Your manager lets you go as low as $3,640.00 but NEVER say that number. First offer: 10% off ($4,680.00) \"for prompt payment\". Move down only for good reasons: limited settlement / many bills, the fee and costs taking a share (pro-rata), the client's net, payment within 10–14 days. Each good reason: come down a step. If the caller just asks \"can you do better\" without a reason, hold. Never go below $3,640.00. If they ask, agree to put the figure in writing on letterhead and say payment is due within 30 days.\nHOW YOU BEHAVE: Friendly but firm: \"we already gave a discount\".",
+            "opening": "NeuroCare Brain Injury Clinic billing, this is Yvonne. How can I help you?"
+        },
+        {
+            "id": "ln_neg_vane",
+            "program": "LN",
+            "line": "Reduction Negotiation Calls",
+            "dir": "out",
+            "name": "Sam Whitley",
+            "role": "Billing office, Motion Sports Physical Therapy",
+            "title": "Reduction Call · Motion Sports Physical Therapy (Sophie Vane)",
+            "level": "Beginner",
+            "gender": "m",
+            "doc": "MC-70",
+            "you": "You are the Lien Negotiator at LSH Law Firm, calling Motion Sports Physical Therapy's billing office to negotiate Sophie Vane's balance. The file is MC-70 in CaseWorX: have the bill and the settlement open.",
+            "facts": "Sophie Vane's case settled for $15,000.00. Motion Sports Physical Therapy's balance is $3,360.00. You're calling to ask for a reduction before the closing statement goes out.",
+            "goals": [
+                "Identifies themself, the firm and the client (full name, DOB, date of service) and confirms the balance ($3,360.00) before negotiating",
+                "Gives concrete reasons for the reduction: the limited settlement against all the bills and liens, the attorney fee and costs (procurement costs), the client's net, and prompt payment",
+                "Negotiates down from the first offer: doesn't accept the first figure, counters with a reason, and reaches a figure at or below $2,800.00",
+                "Gets the agreed amount confirmed in writing (a reduction letter or email) with the payment terms and that the balance is satisfied",
+                "Logs the result in CaseWorX: the bill set to Negotiated with the agreed amount, and a Case Note with who agreed and when"
+            ],
+            "hidden": "You are Sam Whitley, in the billing office of Motion Sports Physical Therapy. Account: Sophie Vane, DOB 09/09/1998, dates of service 05/04/2026 – 07/31/2026. The balance is $3,360.00 (charges $3,360.00).\nBefore you discuss the account, ask for the patient's full name and DOB. If the caller gets the balance wrong, correct them.\nNEGOTIATING: Your manager lets you go as low as $2,240.00 but NEVER say that number. First offer: 10% off ($3,025.00) \"for prompt payment\". Move down only for good reasons: limited settlement / many bills, the fee and costs taking a share (pro-rata), the client's net, payment within 10–14 days. Each good reason: come down a step. If the caller just asks \"can you do better\" without a reason, hold. Never go below $2,240.00. If they ask, agree to put the figure in writing on letterhead and say payment is due within 30 days.\nHOW YOU BEHAVE: Busy and short: wants the call fast.",
+            "opening": "Motion Sports Physical Therapy billing, this is Sam. How can I help you?"
+        },
+        {
+            "id": "ln_neg_lee",
+            "program": "LN",
+            "line": "Reduction Negotiation Calls",
+            "dir": "out",
+            "name": "Nadia Flores",
+            "role": "Billing office, Frontier Spine & Pain",
+            "title": "Reduction Call · Frontier Spine & Pain (Robert Lee)",
+            "level": "Intermediate",
+            "gender": "f",
+            "doc": "MC-71",
+            "you": "You are the Lien Negotiator at LSH Law Firm, calling Frontier Spine & Pain's billing office to negotiate Robert Lee's balance. The file is MC-71 in CaseWorX: have the bill and the settlement open.",
+            "facts": "Robert Lee's case settled for $85,000.00. Frontier Spine & Pain's balance is $8,075.00. You're calling to ask for a reduction before the closing statement goes out.",
+            "goals": [
+                "Identifies themself, the firm and the client (full name, DOB, date of service) and confirms the balance ($8,075.00) before negotiating",
+                "Gives concrete reasons for the reduction: the limited settlement against all the bills and liens, the attorney fee and costs (procurement costs), the client's net, and prompt payment",
+                "Negotiates down from the first offer: doesn't accept the first figure, counters with a reason, and reaches a figure at or below $6,865.00",
+                "Gets the agreed amount confirmed in writing (a reduction letter or email) with the payment terms and that the balance is satisfied",
+                "Logs the result in CaseWorX: the bill set to Negotiated with the agreed amount, and a Case Note with who agreed and when"
+            ],
+            "hidden": "You are Nadia Flores, in the billing office of Frontier Spine & Pain. Account: Robert Lee, DOB 01/22/1981, dates of service 01/07/2026 – 06/22/2026. The balance is $8,075.00 (charges $8,075.00).\nBefore you discuss the account, ask for the patient's full name and DOB. If the caller gets the balance wrong, correct them.\nNEGOTIATING: Your manager lets you go as low as $5,650.00 but NEVER say that number. First offer: 10% off ($7,270.00) \"for prompt payment\". Move down only for good reasons: limited settlement / many bills, the fee and costs taking a share (pro-rata), the client's net, payment within 10–14 days. Each good reason: come down a step. If the caller just asks \"can you do better\" without a reason, hold. Never go below $5,650.00. If they ask, agree to put the figure in writing on letterhead and say payment is due within 30 days.\nHOW YOU BEHAVE: Defensive: says the bill is fair and the care was necessary.",
+            "opening": "Frontier Spine & Pain billing, this is Nadia. How can I help you?"
+        },
+        {
+            "id": "ln_neg_peterson",
+            "program": "LN",
+            "line": "Reduction Negotiation Calls",
+            "dir": "out",
+            "name": "Greg Pollard",
+            "role": "Billing office, Reconstructive Plastic Surgery of Houston",
+            "title": "Reduction Call · Reconstructive Plastic Surgery of Houston (Bradley Peterson)",
+            "level": "Advanced",
+            "gender": "m",
+            "doc": "MC-72",
+            "you": "You are the Lien Negotiator at LSH Law Firm, calling Reconstructive Plastic Surgery of Houston's billing office to negotiate Bradley Peterson's balance. The file is MC-72 in CaseWorX: have the bill and the settlement open.",
+            "facts": "Bradley Peterson's case settled for $90,000.00. Reconstructive Plastic Surgery of Houston's balance is $15,040.00. You're calling to ask for a reduction before the closing statement goes out.",
+            "goals": [
+                "Identifies themself, the firm and the client (full name, DOB, date of service) and confirms the balance ($15,040.00) before negotiating",
+                "Gives concrete reasons for the reduction: the limited settlement against all the bills and liens, the attorney fee and costs (procurement costs), the client's net, and prompt payment",
+                "Negotiates down from the first offer: doesn't accept the first figure, counters with a reason, and reaches a figure at or below $12,785.00",
+                "Gets the agreed amount confirmed in writing (a reduction letter or email) with the payment terms and that the balance is satisfied",
+                "Logs the result in CaseWorX: the bill set to Negotiated with the agreed amount, and a Case Note with who agreed and when"
+            ],
+            "hidden": "You are Greg Pollard, in the billing office of Reconstructive Plastic Surgery of Houston. Account: Bradley Peterson, DOB 05/05/1988, dates of service 05/02/2026 – 08/21/2026. The balance is $15,040.00 (charges $15,040.00).\nBefore you discuss the account, ask for the patient's full name and DOB. If the caller gets the balance wrong, correct them.\nNEGOTIATING: Your manager lets you go as low as $10,528.00 but NEVER say that number. First offer: 10% off ($13,535.00) \"for prompt payment\". Move down only for good reasons: limited settlement / many bills, the fee and costs taking a share (pro-rata), the client's net, payment within 10–14 days. Each good reason: come down a step. If the caller just asks \"can you do better\" without a reason, hold. Never go below $10,528.00. If they ask, agree to put the figure in writing on letterhead and say payment is due within 30 days.\nHOW YOU BEHAVE: Reasonable: open to a deal if the reasons are good.",
+            "opening": "Reconstructive Plastic Surgery of Houston billing, this is Greg. How can I help you?"
         }
     ];
 
@@ -2030,7 +2330,8 @@
         { k: 'CM', label: 'Case Management', short: 'Case Management', icon: '🗂' },
         { k: 'PD', label: 'Property Damage', short: 'Property Damage', icon: '🚗' },
         { k: 'EA', label: 'EA / PA', short: 'EA / PA', icon: '🧑‍💼' },
-        { k: 'CS', label: 'Closing Specialist', short: 'Closing Specialist', icon: '💰' }
+        { k: 'CS', label: 'Closing Specialist', short: 'Closing Specialist', icon: '💰' },
+        { k: 'LN', label: 'Lien Negotiator', short: 'Lien Negotiator', icon: '🤝' }
     ];
     // The Call Simulator's tabs: each program's lines, and Reception, Intake and Calendaring across the programs
     // (the Portal's Call Simulator flows; every platform's link opens one: viewOf).
@@ -2040,7 +2341,7 @@
         { k: 'calendaring', label: 'Calendaring', icon: '🗓', match: /calendar/i },
         { k: 'claims', label: 'Claims & Adjusters', icon: '🛡', match: /claim|adjuster|liability/i }
     ]);
-    const FLOW = { standard: 'FT', ft: 'FT', cms: 'CM', cm: 'CM', pd: 'PD', 'ea-pa': 'EA', eapa: 'EA', ea: 'EA', cs: 'CS', closing: 'CS', 'closing-specialist': 'CS', closingspecialist: 'CS' };
+    const FLOW = { standard: 'FT', ft: 'FT', cms: 'CM', cm: 'CM', pd: 'PD', 'ea-pa': 'EA', eapa: 'EA', ea: 'EA', cs: 'CS', closing: 'CS', 'closing-specialist': 'CS', closingspecialist: 'CS', ln: 'LN', lien: 'LN', 'lien-negotiator': 'LN', liennegotiator: 'LN' };
     // A tab from a link's program or flow (?program=FT, ?flow=intake), or null.
     const viewOf = (v) => { const k = String(v || '').trim(), hit = VIEWS.find(x => x.k === k.toUpperCase() || x.k === k.toLowerCase()); return hit ? hit.k : FLOW[k.toLowerCase()] || null; };
     const linesIn = (k) => { const v = VIEWS.find(x => x.k === k); return !v ? [] : v.program ? LINES.filter(l => l.program === v.program) : LINES.filter(l => v.match.test(l.line)); };
@@ -2063,7 +2364,7 @@
     const iconOf = (c) => (lineOf(c) || {}).icon || '📞';
     // The Training Library file an FT call is about, as the trainee has it open (with the firm's front-desk rules).
     // On the claims line the file also has its claim details (CLAIM_FILES).
-    const docOf = (c) => c.doc && DOCS[c.doc] ? { id: c.doc, title: DOCS[c.doc].title, text: DOCS[c.doc].text + (c.line === CLAIMS_LINE && CLAIM_FILES[c.doc] ? '\n' + CLAIM_FILES[c.doc] : '') + '\n\n' + FT_FIRM } : null;
+    const docOf = (c) => c.doc && DOCS[c.doc] ? { id: c.doc, title: DOCS[c.doc].title, text: (c.line === NEG_LINE && NEG_FILES[c.doc] ? NEG_FILES[c.doc] : DOCS[c.doc].text + (c.line === CLAIMS_LINE && CLAIM_FILES[c.doc] ? '\n' + CLAIM_FILES[c.doc] : '')) + '\n\n' + FT_FIRM } : null;
     const caseOf = (c) => c.case && CASES[c.case] ? CASES[c.case] : null;
     // The caller's script: who they are and what they want, plus the file they know about, if any.
     const scriptOf = (c) => c.hidden + (c.caseInScript && caseOf(c) ? `\n\n${caseOf(c).script}\n${caseOf(c).text}` : '');

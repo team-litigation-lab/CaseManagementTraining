@@ -118,7 +118,8 @@ const MOCK_PROGRAMS = [
     { id: 'md', label: 'Medical Summary & Demand' },
     { id: 'ea', label: 'EA / PA' },
     { id: 'pd', label: 'Property Damage' },
-    { id: 'cs', label: 'Closing Specialist' }
+    { id: 'cs', label: 'Closing Specialist' },
+    { id: 'ln', label: 'Lien Negotiator' }
 ];
 
 const MOCK_CASES = [
@@ -3008,7 +3009,8 @@ const MOCK_CASES = [
     "caseNumber": "LSH-2026-MVA-902661",
     "level": "Advanced",
     "programs": [
-        "cs"
+        "cs",
+        "ln"
     ],
     "summary": "Settled $ 10,000.00: closing and disbursement. Motor vehicle accident in Fort Myers, FL.",
     "client": {
@@ -3228,7 +3230,8 @@ const MOCK_CASES = [
     "caseNumber": "LSH-2026-MVA-902672",
     "level": "Advanced",
     "programs": [
-        "cs"
+        "cs",
+        "ln"
     ],
     "summary": "Settled $ 10,000.00: closing and disbursement. Motor vehicle accident; UM bodily injury claim under the family's auto policy (named insured Marie Doe).",
     "client": {
@@ -3442,7 +3445,8 @@ const MOCK_CASES = [
     "caseNumber": "LSH-2026-MVA-902683",
     "level": "Advanced",
     "programs": [
-        "cs"
+        "cs",
+        "ln"
     ],
     "summary": "Settled $ 35,000.00: closing and disbursement. Motor vehicle accident.",
     "client": {
@@ -3690,7 +3694,8 @@ const MOCK_CASES = [
     "caseNumber": "LSH-2026-MVA-902694",
     "level": "Advanced",
     "programs": [
-        "cs"
+        "cs",
+        "ln"
     ],
     "summary": "Settled $ 25,000.00: closing and disbursement. Rear-end collision at a red light.",
     "client": {
@@ -3922,7 +3927,8 @@ const MOCK_CASES = [
     "caseNumber": "LSH-2026-MVA-902705",
     "level": "Advanced",
     "programs": [
-        "cs"
+        "cs",
+        "ln"
     ],
     "summary": "Settled $ 80,000.00: closing and disbursement. Struck in a crosswalk by a rideshare driver logged into the app without a passenger (period 1)..",
     "client": {
@@ -4138,7 +4144,8 @@ const MOCK_CASES = [
     "caseNumber": "LSH-2026-MVA-902716",
     "level": "Advanced",
     "programs": [
-        "cs"
+        "cs",
+        "ln"
     ],
     "summary": "Settled $ 70,000.00: closing and disbursement. 5-car chain reaction on a foggy highway; client was Car #3.",
     "client": {
@@ -4380,7 +4387,8 @@ const MOCK_CASES = [
     "caseNumber": "LSH-2026-MVA-902727",
     "level": "Advanced",
     "programs": [
-        "cs"
+        "cs",
+        "ln"
     ],
     "summary": "Settled $ 100,000.00: closing and disbursement. Head-on collision with a drunk driver (arrested at the scene, 0.18 BAC).",
     "client": {
@@ -4600,7 +4608,8 @@ const MOCK_CASES = [
     "caseNumber": "LSH-2026-SNF-902738",
     "level": "Advanced",
     "programs": [
-        "cs"
+        "cs",
+        "ln"
     ],
     "summary": "Settled $ 150,000.00: closing and disbursement. Slipped on a clear liquid in a grocery store's produce aisle; no wet floor sign..",
     "client": {
@@ -4799,7 +4808,8 @@ const MOCK_CASES = [
     "caseNumber": "LSH-2026-MVA-902749",
     "level": "Advanced",
     "programs": [
-        "cs"
+        "cs",
+        "ln"
     ],
     "summary": "Settled $ 60,000.00: closing and disbursement. A phantom vehicle swerved into JT's lane; he swerved and hit a concrete barrier.",
     "client": {
@@ -5013,7 +5023,8 @@ const MOCK_CASES = [
     "caseNumber": "LSH-2026-BICY-902760",
     "level": "Advanced",
     "programs": [
-        "cs"
+        "cs",
+        "ln"
     ],
     "summary": "Settled $ 15,000.00: closing and disbursement. Cyclist struck by a car door opened suddenly by a parked driver.",
     "client": {
@@ -5222,7 +5233,8 @@ const MOCK_CASES = [
     "caseNumber": "LSH-2026-MVA-902771",
     "level": "Advanced",
     "programs": [
-        "cs"
+        "cs",
+        "ln"
     ],
     "summary": "Settled $ 85,000.00: closing and disbursement. Backed into by a commercial delivery van in a parking lot..",
     "client": {
@@ -5443,7 +5455,8 @@ const MOCK_CASES = [
     "caseNumber": "LSH-2026-MVA-902782",
     "level": "Advanced",
     "programs": [
-        "cs"
+        "cs",
+        "ln"
     ],
     "summary": "Settled $ 90,000.00: closing and disbursement. Motorcyclist (\"Brick\") laid the bike down to avoid a car pulling out of a side street.",
     "client": {
