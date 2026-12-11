@@ -49,7 +49,8 @@
         ea: 'ea', pa: 'ea', eapa: 'ea', 'ea-pa': 'ea',
         md: 'md', medsum: 'md', 'medsum-demand': 'md', medsumanddemand: 'md', demand: 'md',
         pd: 'pd', propertydamage: 'pd', 'property-damage': 'pd',
-        cs: 'cs', closing: 'cs', closingspecialist: 'cs', 'closing-specialist': 'cs', settlementandliens: 'cs'
+        cs: 'cs', closing: 'cs', closingspecialist: 'cs', 'closing-specialist': 'cs', settlementandliens: 'cs',
+        ln: 'ln', lien: 'ln', liennegotiator: 'ln', 'lien-negotiator': 'ln'
     };
     function normProgram(p) {
         const k = String(p || '').trim().toLowerCase().replace(/\s+/g, '');
@@ -96,7 +97,8 @@
         md: ['medical', 'wages', 'demand', 'docs', 'notes', 'tasks', 'liens'],
         ea: ['docs', 'notes', 'tasks'],
         pd: ['parties', 'police', 'matrix', 'docs', 'notes', 'tasks', 'pd'],
-        cs: ['settlement', 'liens', 'docs', 'notes', 'tasks']
+        cs: ['settlement', 'liens', 'docs', 'notes', 'tasks'],
+        ln: ['settlement', 'liens', 'docs', 'notes', 'tasks']
     };
     const AREA_LABELS = { header: 'Case header', profile: 'Profile', parties: 'Parties Involved', police: 'Police Report', matrix: 'Insurance', liens: 'Liens',
         medical: 'Treatment', wages: 'Lost Wages', pd: 'Property Damage', demand: 'Demand', settlement: 'Settlement', adr: 'ADR', docs: 'Doc Hub', notes: 'Notes', tasks: 'Tasks' };

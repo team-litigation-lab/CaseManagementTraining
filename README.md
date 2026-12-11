@@ -18,6 +18,7 @@ The sidebar no longer lists everyone's cases. Cases trainees save go into the **
 ## Training Library (mock cases)
 
 - **🧾 Closing Specialist files (MC-61 … MC-76):** sixteen settled cases in Disbursement, one per Closing Specialist trainee. The CS course (closingspecialisttraining) assigns each trainee a case; its Lien Desk plays the same case with its documents, and its activities open this file with `?mock=MC-xx&program=cs`. They are generated from the course's `js/ln-desk-cases.js` (same client, case number, settlements, providers and liens): change both together. The Liens tab, the Treatment facilities and the Doc Hub show what is **on file**, out-of-date bills and payoffs included, so the trainee verifies and corrects them (Liens tab: confirmed, final, reduction requested, negotiated, paid) and logs every request as a Note. **🔒 Trainer key** on the case banner (Admins only, like ☎ Caller scenarios) lists what should be fixed on the file (`key` in `mock-cases.js`).
+- **🤝 Lien Negotiator (MC-61 … MC-72):** the Lien Negotiator course (LienNegotiatorTraining) uses the first twelve Closing Specialist files, the same clients and case numbers (`programs` `cs` and `ln`). Its 🤝 Reduction Negotiation Calls in the Call Simulator have the trainee phone each file's billing office to negotiate the biggest reducible bill (the bill is added to the file on that line only).
 
 `mock-cases.js` holds **76 hardcoded, fictional personal-injury cases** (MC-01 … MC-76), first built for Receptionist / Front Desk training and reused by the other programs. MC-61 … MC-76 are the Closing Specialist files (below). They are the same for everyone and live in code (not the database), so they can't be deleted. Trainers can edit them (below); the code keeps the originals.
 
@@ -65,6 +66,7 @@ The sidebar no longer lists everyone's cases. Cases trainees save go into the **
     | Medical Summary & Demand | Treatment, Lost Wages, Demand, Doc Hub, Notes, Tasks, Liens |
     | EA / PA | Doc Hub, Notes, Tasks |
     | Property Damage | Parties Involved, Police Report, Insurance, Doc Hub, Notes, Tasks, Property Damage |
+    | Lien Negotiator | Settlement, Liens, Doc Hub, Notes, Tasks |
     | Closing Specialist | Settlement, Liens, Doc Hub, Notes, Tasks |
 
     No program yet: view only, with Notes and Tasks. Litigation and Case Costs are view only for every program. Trainers (Admins) edit the whole library case, as above.
