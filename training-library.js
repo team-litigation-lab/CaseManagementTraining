@@ -1226,9 +1226,16 @@
                ${brief}${key}${viewReason === 'drill' ? '' : programSelect()}${find}${close}`;
     }
 
+    // 🧾 How a trainee in a program first finds a file (`start` in mock-cases.js): a Closing Specialist trainee finds
+    // MC-61 … MC-76 open, not settled yet (the CS course starts before the settlement), while the Lien Negotiator and
+    // trainers get the file as it is. Trainers edit the library file itself, so they never get a program's start.
+    function startFor(c, program) {
+        const s = c && !isAdmin() && c.start && c.start[program];
+        return s ? Object.assign({}, c, s, { client: Object.assign({}, c.client, s.client || {}) }) : c;
+    }
     window.openMockCase = function (id, opts) {
         opts = opts || {};
-        const c = findCase(id);
+        const c = startFor(findCase(id), currentProgram());
         if (!c) { if (typeof showToast === 'function') showToast(`That ${kindWord()} was not found.`, 'error'); return false; }
         if (typeof hasAuthorizedAccess === 'function' && !hasAuthorizedAccess()) return false;
         buildUI();
