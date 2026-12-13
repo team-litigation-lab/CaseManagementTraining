@@ -59,11 +59,11 @@ const failures = []; const fail = (m) => failures.push(m);
         CREATE TABLE case_id_counter (id INTEGER PRIMARY KEY, value INTEGER); INSERT INTO case_id_counter VALUES (1, 0);
         CREATE TABLE case_versions (id INTEGER PRIMARY KEY AUTOINCREMENT, case_repository_id INTEGER, case_id TEXT, client_name TEXT, phase TEXT, is_draft INTEGER, content TEXT,
             med_total TEXT, saved_by TEXT, saved_by_batch TEXT, saved_at TEXT);
-        INSERT INTO users (username, user_type, status, first_name, last_name) VALUES ('tia', 'Trainee', 'Approved', 'Tia', 'Trainee'), ('ben', 'Trainee', 'Approved', 'Ben', 'Lim'), ('trainer-ci', 'Admin', 'Approved', 'Ann', 'Trainer');
-        INSERT INTO heartbeats (username, last_seen) VALUES ('tia', datetime('now')), ('ben', datetime('now')), ('trainer-ci', datetime('now'));`);
+        INSERT INTO users (username, user_type, status, first_name, last_name) VALUES ('tia', 'Trainee', 'Approved', 'Tia', 'Trainee'), ('ben', 'Trainee', 'Approved', 'Ben', 'Lim'), ('cara', 'Trainee', 'Approved', 'Cara', 'Sol'), ('trainer-ci', 'Admin', 'Approved', 'Ann', 'Trainer');
+        INSERT INTO heartbeats (username, last_seen) VALUES ('tia', datetime('now')), ('ben', datetime('now')), ('cara', datetime('now')), ('trainer-ci', datetime('now'));`);
     const env = { DB: d1(sql), SESSION_SECRET: 'ci-secret' };
     const cookie = async (username, userType) => `lsh_session=${encodeURIComponent(await utils.createSessionToken({ username, fullName: username, batchId: 'B1', userType }, env.SESSION_SECRET))}`;
-    const tia = await cookie('tia', 'Trainee'), ben = await cookie('ben', 'Trainee'), admin = await cookie('trainer-ci', 'Admin');
+    const tia = await cookie('tia', 'Trainee'), ben = await cookie('ben', 'Trainee'), cara = await cookie('cara', 'Trainee'), admin = await cookie('trainer-ci', 'Admin');
     const get = async (qs, who) => { const r = await api.onRequestGet({ request: new Request('http://x/api/case-repository?' + qs, { headers: { cookie: who } }), env }); return { status: r.status, body: await r.json() }; };
     const post = async (body, who) => (await api.onRequestPost({ request: new Request('http://x/api/case-repository', { method: 'POST', headers: { cookie: who, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), env, waitUntil() {} })).json();
     const rows = (who) => sql.prepare(`SELECT id, case_id, is_draft, content FROM case_repository WHERE owner_username = ? ORDER BY id`).all(who).map(r => ({ ...r, content: JSON.parse(r.content) }));
@@ -223,6 +223,30 @@ const failures = []; const fail = (m) => failures.push(m);
     if (closed || sevens.length || !kept) fail(`practice on a case file not yet saved made a case by itself, or wasn't kept on this computer: ${JSON.stringify({ sent: !!closed, cases: sevens.length, kept })}`);
     if (rows('tia').some(x => x.is_draft && x.content.trainingLibraryId && !['MC-05'].includes(x.content.trainingLibraryId))) fail('a draft of a case file was made');
 
+    // 🧾 a Closing Specialist trainee finds a CS file open, not settled yet (`start.cs`): the course starts before the settlement,
+    // and it stays that way when they save their work and reopen it. The Lien Negotiator gets the same file as it is: settled.
+    const csView = (pg) => pg.evaluate(() => ({ phase: document.getElementById('phase-selector').value,
+        liens: [...document.querySelectorAll('#pane-liens select')].map(s => s.value).filter(v => /Unconfirmed|Confirmed/.test(v)),
+        release: /Settlement release/.test(document.getElementById('pane-docs').textContent),
+        ledger: /Medical provider ledger/.test(document.getElementById('pane-docs').textContent),
+        narrative: document.getElementById('pane-profile').textContent }));
+    const unsettled = (v) => v.phase === 'BI Settlement Negotiations' && !v.release && v.ledger && /Not settled yet/.test(v.narrative) && v.liens.length && v.liens.every(x => x === 'Unconfirmed');
+    const csPage = await open(cara, { username: 'cara', fullName: 'Cara Sol', batchId: 'B1', userType: 'Trainee' });
+    await csPage.evaluate(() => mockChooseProgram('cs')); await csPage.waitForTimeout(500);
+    await csPage.evaluate(() => openMockCase('MC-66', { silent: true })); await csPage.waitForTimeout(900);
+    let cs = await csView(csPage);
+    if (!unsettled(cs)) fail(`a Closing Specialist's CS file isn't open and unsettled: ${JSON.stringify(cs)}`);
+    await csPage.evaluate(() => saveCase()); await csPage.waitForTimeout(700);
+    await csPage.evaluate(() => openMockCase('MC-61', { silent: true })); await csPage.waitForTimeout(900);
+    await csPage.evaluate(() => openMockCase('MC-66', { silent: true })); await csPage.waitForTimeout(900);
+    cs = await csView(csPage);
+    if (cs.release || !cs.ledger || !/Not settled yet/.test(cs.narrative)) fail(`a Closing Specialist's saved CS file didn't reopen unsettled: ${JSON.stringify({ release: cs.release, ledger: cs.ledger })}`);
+    const lnPage = await open(ben, { username: 'ben', fullName: 'Ben Lim', batchId: 'B1', userType: 'Trainee' });
+    await lnPage.evaluate(() => mockChooseProgram('ln')); await lnPage.waitForTimeout(500);
+    await lnPage.evaluate(() => openMockCase('MC-66', { silent: true })); await lnPage.waitForTimeout(900);
+    cs = await csView(lnPage);
+    if (cs.phase !== 'Disbursement' || !cs.release || /Not settled yet/.test(cs.narrative)) fail(`the Lien Negotiator's CS file isn't the settled one: ${JSON.stringify(cs)}`);
+
     // an Admin edits the library case itself
     const adm = await open(admin, { username: 'trainer-ci', fullName: 'Ann Trainer', batchId: 'B1', userType: 'Admin' });
     await adm.evaluate(() => openMockCase('MC-04', { silent: true })); await adm.waitForTimeout(700);
@@ -231,5 +255,5 @@ const failures = []; const fail = (m) => failures.push(m);
 
     await browser.close(); server.close();
     if (failures.length) { console.log(`\n${failures.length} failure(s):`); failures.forEach((f, i) => console.log(`${i + 1}. ${f}`)); process.exit(1); }
-    console.log('Training Library by program test passed (one case per trainee per file, never a draft; view only without a program and for the Front Desk; Intake and Medical Summary & Demand areas; save, archive, reopen, leave, start over, close; drills view only; Admins edit the library).');
+    console.log('Training Library by program test passed (one case per trainee per file, never a draft; view only without a program and for the Front Desk; Intake and Medical Summary & Demand areas; save, archive, reopen, leave, start over, close; drills view only; Closing Specialist files open unsettled for CS, settled for the Lien Negotiator; Admins edit the library).');
 })().catch(e => { console.error(e); process.exit(1); });
