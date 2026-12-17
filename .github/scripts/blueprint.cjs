@@ -95,6 +95,14 @@ async function walk(page, label) {
         return { out, total, texts };
     }, label);
 }
+// the same deck in a wider font: the slide's font is the visitor's (Inter, Segoe UI, system-ui), and on a computer
+// without those a dense slide used to run off its frame (DejaVu Sans, a common fallback). Fits in that one too.
+async function walkWide(page, label) {
+    const tag = await page.addStyleTag({ content: '#lbp-slide, #lbp-slide *{font-family:"DejaVu Sans", "Verdana", sans-serif !important}' });
+    const r = await walk(page, label + ' in a wide font');
+    await tag.evaluate(t => t.remove());
+    return r;
+}
 let base;
 (async () => {
     await new Promise(r => server.listen(0, r));
@@ -139,6 +147,7 @@ let base;
     if (await page.evaluate(() => document.getElementById('lbp-zoom').classList.contains('open'))) fail('the full-size screenshot stayed open on the next slide');
     const tw = await walk(page, 'trainee 1366px');
     tw.out.forEach(fail);
+    (await walkWide(page, 'trainee 1366px')).out.forEach(fail);
     if (tw.total !== 13) fail(`the trainee deck has ${tw.total} slides (expected a cover and 12)`);
     const bad = tw.texts.filter(x => TRAINER_WORDS.test(x)).map(x => x.match(TRAINER_WORDS)[0]);
     if (bad.length) fail(`the trainee deck names trainer things: ${bad.join(', ')}`);
@@ -176,6 +185,7 @@ let base;
     const a = await page.evaluate(() => ({ deck: document.getElementById('lbp-slide').dataset.deck, tabs: [...document.querySelectorAll('#lbp-tabs button')].filter(b => b.offsetParent).map(b => b.textContent.trim()) }));
     if (a.deck !== 'trainer' || a.tabs.join() !== 'Trainer blueprint,Trainee blueprint') fail(`an Admin's Blueprint should open the Trainer deck with both tabs: ${JSON.stringify(a)}`);
     const aw = await walk(page, 'trainer 1366px'); aw.out.forEach(fail);
+    (await walkWide(page, 'trainer 1366px')).out.forEach(fail);
     if (aw.total !== 18) fail(`the trainer deck has ${aw.total} slides (expected a cover and 17)`);
     if (await page.evaluate(() => { LSHBlueprint.deck('admin'); return document.getElementById('lbp-slide').dataset.deck; }) !== 'trainer') fail('a trainer could switch to the Admin blueprint');
     if (await page.evaluate(() => !!document.querySelector('#lbp-tabs button[data-deck="admin"]'))) fail('a trainer has an Admin blueprint tab');
@@ -205,6 +215,7 @@ let base;
     const m = await page.evaluate(() => ({ deck: document.getElementById('lbp-slide').dataset.deck, tabs: [...document.querySelectorAll('#lbp-tabs button')].filter(b => b.offsetParent).map(b => b.textContent.trim()) }));
     if (m.deck !== 'admin' || m.tabs.join() !== 'Admin blueprint,Trainer blueprint,Trainee blueprint') fail(`the Master Account's Blueprint should open the Admin deck with three tabs: ${JSON.stringify(m)}`);
     const mw = await walk(page, 'admin 1366px'); mw.out.forEach(fail);
+    (await walkWide(page, 'admin 1366px')).out.forEach(fail);
     if (mw.total !== 15) fail(`the admin deck has ${mw.total} slides (expected a cover and 14)`);
     [dl] = await Promise.all([page.waitForEvent('download'), page.click('#lbp-pdf-btn')]);
     pdf = inspect(fs.readFileSync(await dl.path()));
