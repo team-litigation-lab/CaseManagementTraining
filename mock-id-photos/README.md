@@ -74,3 +74,9 @@ To add one: put a 256 px (or larger) square JPG here as `<name>-<birth year>.jpg
 | `omar-hassan-1979.jpg` | `SFHQ_pt4_00093963.jpg` (shard 15) |
 | `andre-brooks-1990.jpg` | `SFHQ_pt4_00125552.jpg` (shard 15) |
 | `tricia-nguyen-1995.jpg` | `SFHQ_pt4_00112673.jpg` (shard 15) |
+| `dana-whitfield-1991.jpg` | `SFHQ_pt4_00000187.jpg` |
+| `nora-castellanos-1991.jpg` | `SFHQ_pt4_00001163.jpg` |
+| `leah-brennan-1991.jpg` | `SFHQ_pt4_00002949.jpg` |
+| `tamika-rhodes-1991.jpg` | `SFHQ_pt4_00002959.jpg` |
+| `erin-valdez-1991.jpg` | `SFHQ_pt4_00000798.jpg` |
+| `grace-holloway-1991.jpg` | `SFHQ_pt4_00003954.jpg` |
