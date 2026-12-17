@@ -45,7 +45,8 @@
         const a = el.querySelector('#portal-admin-link');
         if (a) a.onclick = (e) => { e.preventDefault(); openAdminLogin(); };
     }
-    // Administrators always type the admin password: straight to the Admin Portal sign-in (no ticket, no name form).
+    // An administrator without a ticket (a direct visit, ?admin=1) types the admin password: straight to the Admin Portal sign-in.
+    // (An administrator signed in on the Portal arrives with an admin ticket instead: functions/api/portal-login.js.)
     function openAdminLogin() {
         dismissed = true;
         const o = document.getElementById('portal-only-overlay'); if (o) o.remove();

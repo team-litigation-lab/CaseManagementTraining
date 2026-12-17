@@ -3,7 +3,8 @@
 //   - with PORTAL_SSO_SECRET set here: it checks the signature itself (below);
 //   - without it: it sends the ticket back to the Portal (/api/verify-ticket) and trusts only the Portal's answer.
 //     The Portal holds the secret, so nothing has to be copied to the CMS for sign-in to be Portal-only.
-//   ticket = base64url(JSON {first,last,b,exp}) + "." + base64url(HMAC-SHA256(key "portal-sso:" + PORTAL_SSO_SECRET, payload))
+//   ticket = base64url(JSON {first,last,b,exp, …}) + "." + base64url(HMAC-SHA256(key "portal-sso:" + PORTAL_SSO_SECRET, payload))
+//   (the Portal's tickets also carry u, full, p and j: not read here yet)
 //   an administrator's ticket is {r:"a", n: their name on the Portal, exp}: it signs them in as that trainer
 // Everyone signs in on the Portal; the CMS does not sign anyone in by a typed name or a username alone once
 // PORTAL_SSO_SECRET (and the admin password) are set. Until then it behaves as before, so nothing breaks mid-setup.
