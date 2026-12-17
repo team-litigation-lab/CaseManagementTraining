@@ -5,8 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LSH CaseWorX™ | Restricted Access</title>
 <link rel="icon" type="image/png" href="/favicon.png">
+<script>
+/* ⚡ Opening CaseWorX from the Portal: the ticket (?ticket=) goes to /api/portal-login the moment the page starts,
+   while the rest of the page is still downloading; guest-access.js picks the answer up (window.lshEarlySignIn).
+   It used to wait for every script below first, which on a slow connection was most of the wait. Only a tab with
+   no session of its own yet (a fresh tab from the Portal): a tab already signed in goes the old way, in order. */
+(function () {
+    try {
+        var q = new URLSearchParams(location.search), t = q.get('ticket');
+        if (!t || q.get('admin') === '1' || !window.fetch || sessionStorage.getItem('LSH_SESSION_V1') || localStorage.getItem('LSH_SESSION_V1')) return;
+        var c = window.AbortController ? new AbortController() : null;
+        window.lshEarlySignIn = { ticket: t, ctl: c, answer: fetch('/api/portal-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ ticket: t }), signal: c ? c.signal : undefined }) };
+    } catch (e) { /* guest-access.js signs in the usual way */ }
+})();
+</script>
 <script src="https://cdn.tailwindcss.com"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<!-- html2pdf (190 KB, the case summary's PDF export only) is fetched when a summary is exported: app.js, loadHtml2Pdf() -->
+<link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>

@@ -2089,7 +2089,26 @@
                 </div>`;
 
             const exportOptions = { margin: [0.5, 0.5], filename: `LSH_SUMMARY_${rawClientName.replace(/\s+/g, '_')}.pdf`, image: { type: 'jpeg', quality: 1 }, html2canvas: { scale: 2, useCORS: true }, jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' } };
-            html2pdf().set(exportOptions).from(virtualPage).save().then(() => virtualPage.remove());
+            loadHtml2Pdf().then(() => html2pdf().set(exportOptions).from(virtualPage).save()).then(() => virtualPage.remove(), () => {
+                virtualPage.remove();
+                if (typeof showToast === 'function') showToast('The PDF couldn\'t be made: the PDF maker didn\'t load. Check your connection and try again.', 'error');
+            });
+        }
+        // html2pdf (190 KB) is fetched the first time a summary is exported, not with the page: it used to hold up every
+        // page load, the Portal sign-in included, for one button. (library-pdf.js and lsh-blueprint.js have their own jsPDF.)
+        let html2pdfLoading = null;
+        function loadHtml2Pdf() {
+            if (typeof window.html2pdf === 'function') return Promise.resolve();
+            if (!html2pdfLoading) {
+                html2pdfLoading = new Promise((resolve, reject) => {
+                    const s = document.createElement('script');
+                    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+                    s.onload = () => typeof window.html2pdf === 'function' ? resolve() : reject(new Error('html2pdf missing'));
+                    s.onerror = () => reject(new Error('html2pdf failed to load'));
+                    document.head.appendChild(s);
+                }).catch((e) => { html2pdfLoading = null; throw e; });
+            }
+            return html2pdfLoading;
         }
 
         /* =========================================================

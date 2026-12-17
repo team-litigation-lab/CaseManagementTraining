@@ -192,6 +192,26 @@ const traineeTicket = (o) => mint({ first: 'Tia', last: 'Trainee', b: 'B300926' 
         await ctx.close();
     }
 
+    // ⚡ the ticket goes to /api/portal-login from the page's head (index.html, window.lshEarlySignIn), while the
+    // scripts are still downloading — not after every one of them, which on a slow connection was most of the wait —
+    // and only once (guest-access.js uses that answer rather than sending the ticket again)
+    {
+        const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+        const page = await ctx.newPage();
+        const order = [];
+        page.on('request', r => { const u = new URL(r.url()); if (u.pathname === '/api/portal-login' && r.method() === 'POST') order.push('sign-in'); else if (/\/(app|guest-access)\.js$/.test(u.pathname)) order.push(u.pathname.slice(1)); });
+        await page.route('**/api/**', bridge(ctx, env));
+        await page.route(/cdn\.tailwindcss\.com|html2pdf/, rr => rr.fulfill({ contentType: 'text/javascript', body: '' }));
+        await page.goto(base + '?ticket=' + encodeURIComponent(await traineeTicket()), { waitUntil: 'load' });
+        await page.waitForTimeout(1500);
+        const s = await state(page);
+        if (!s.session || s.session.username !== 'tia') fail(`the ticket sent from the page's head didn't sign the trainee in (${JSON.stringify(s.session)})`);
+        if (order.filter(x => x === 'sign-in').length !== 1) fail(`the ticket should be sent once (${order.join(' → ')})`);
+        if (order.indexOf('sign-in') > order.indexOf('guest-access.js')) fail(`the sign-in waited for the page's scripts (${order.join(' → ')})`);
+        if (await page.evaluate(() => typeof window.html2pdf !== 'undefined' || [...document.scripts].some(x => /html2pdf/.test(x.src)))) fail('html2pdf was loaded with the page (it is fetched when a summary is exported)');
+        await ctx.close();
+    }
+
     // a trainer's admin ticket (signed in to the Portal with their own account): signed in as that trainer, no password
     {
         const { ctx, page } = await arrive('?ticket=' + encodeURIComponent(await mint({ r: 'a', n: 'Coach Ben' })) + '&library=1');

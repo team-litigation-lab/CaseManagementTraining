@@ -103,12 +103,16 @@
     async function signInFromTicket() {
         busy = true;
         card('<h1 style="font-size:20px;margin:0 0 8px">Signing you in…</h1><p id="sso-wait" style="color:#cbd5e1;font-size:14px;margin:0">Opening CaseWorX from the LSH Training Portal.</p>');
-        const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+        // ⚡ The page's head may already have sent this ticket (index.html, window.lshEarlySignIn): its answer is used,
+        // once. ↻ Try again sends it afresh.
+        const early = window.lshEarlySignIn && window.lshEarlySignIn.ticket === ticket ? window.lshEarlySignIn : null;
+        window.lshEarlySignIn = null;
+        const ctl = early ? early.ctl : typeof AbortController === 'function' ? new AbortController() : null;
         const slow = setTimeout(() => { const w = document.getElementById('sso-wait'); if (w) w.textContent = 'Still signing you in… this can take a few seconds.'; }, SLOW_MS);
         const giveUp = setTimeout(() => { if (ctl) ctl.abort(); }, GIVE_UP_MS);
         let gaveUp = false;
         try {
-            const res = await fetch('/api/portal-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ ticket }), signal: ctl ? ctl.signal : undefined });
+            const res = await (early ? early.answer : fetch('/api/portal-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ ticket }), signal: ctl ? ctl.signal : undefined }));
             const data = await res.json().catch(() => ({}));
             if (data.code === 'ADMIN_PASSWORD_REQUIRED') { openAdminLogin(); return; }
             if (!res.ok || !data.success) { notice = data.error || 'We couldn’t sign you in from the LSH Training Portal. Open CaseWorX from the Portal again.'; return; }
