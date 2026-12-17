@@ -77,7 +77,8 @@
     #lbp-slide .lbp-label{color:#0f2148;font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
     #lbp-slide h1{font-family:inherit;letter-spacing:normal;text-transform:none}
     #lbp-slide li,#lbp-slide p,#lbp-slide div{font-weight:inherit}
-    #lbp-slide{font-weight:500}
+    /* its own line height, not the page's (Tailwind's base sets 1.5): with that, a dense slide ran off its frame in a wider font (DejaVu Sans) */
+    #lbp-slide{font-weight:500;line-height:1.2}
     .lbp-cover{height:100%;display:flex;flex-direction:column}
     .lbp-cover-top{display:flex;align-items:center;gap:48px;background:#0f2148;border-bottom:6px solid #f97316;padding:46px 70px 42px}
     .lbp-cover-logo{height:128px;width:auto;display:block;flex-shrink:0}

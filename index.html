@@ -19,10 +19,11 @@
     } catch (e) { /* guest-access.js signs in the usual way */ }
 })();
 </script>
-<script src="https://cdn.tailwindcss.com"></script>
 <!-- html2pdf (190 KB, the case summary's PDF export only) is fetched when a summary is exported: app.js, loadHtml2Pdf() -->
 <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
 <link rel="stylesheet" href="styles.css">
+<!-- the Tailwind classes, built ahead of time (node .github/scripts/tailwind.mjs --write): it was the Tailwind CDN, which built them in the browser -->
+<link rel="stylesheet" href="tailwind.css">
 </head>
 <body>
 

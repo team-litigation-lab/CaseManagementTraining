@@ -54,8 +54,9 @@ const deploy = (p, extra) => { deployed[p] = fs.readFileSync(path.join(ROOT, p),
     // a trainee working on a case
     const page = await open({ username: 'tia', fullName: 'Tia Trainee', batchId: 'B300926', userType: 'Trainee' });
     const files = await page.evaluate(() => window.cmsUpdate.files());
-    for (const f of ['/', '/app.js', '/styles.css', '/cms-update.js', '/live-view.js']) if (!files.includes(f)) fail(`the update check doesn't look at ${f}: ${files.join(' ')}`);
-    if (files.some(f => /tailwind|cdn/.test(f))) fail('the update check looks at files from a CDN');
+    // (tailwind.css is the page's own now, built ahead of time: a new one is an update like any other)
+    for (const f of ['/', '/app.js', '/styles.css', '/tailwind.css', '/cms-update.js', '/live-view.js']) if (!files.includes(f)) fail(`the update check doesn't look at ${f}: ${files.join(' ')}`);
+    if (files.some(f => /^[a-z]+:|\/\/|cdn\./i.test(f))) fail('the update check looks at files from a CDN');
     await page.click('#client-name-field'); await page.keyboard.type('Maria Update');
     await page.evaluate(() => showTab('medical'));
     await mark(page);
