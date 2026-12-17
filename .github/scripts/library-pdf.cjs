@@ -55,8 +55,9 @@ function inspect(buf) {
         return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(u.pathname === '/api/case-repository' ? { success: true, cases: [] } : { success: true }) });
     });
     await page.route(/cdn\.tailwindcss\.com/, r => r.fulfill({ contentType: 'text/javascript', body: '' }));
-    // html2pdf bundles its own jsPDF: stand in with a page-level window.jspdf that must survive
-    await page.route(/html2pdf/, r => r.fulfill({ contentType: 'text/javascript', body: 'window.jspdf = { jsPDF: function OldJsPDF() {}, marker: "html2pdf" };' }));
+    // html2pdf bundles its own jsPDF (fetched when a summary is exported, app.js loadHtml2Pdf): stand in with a page-level
+    // window.jspdf that must survive
+    await page.addInitScript(() => { window.jspdf = { jsPDF: function OldJsPDF() {}, marker: 'html2pdf' }; });
     await page.route(/cdnjs\.cloudflare\.com\/ajax\/libs\/jspdf\/4\.2\.1\/jspdf\.umd\.min\.js/, r => r.fulfill({ contentType: 'text/javascript', body: LIB.jspdf }));
     await page.route(/cdnjs\.cloudflare\.com\/ajax\/libs\/jspdf-autotable\/5\.0\.8\/jspdf\.plugin\.autotable\.min\.js/, r => r.fulfill({ contentType: 'text/javascript', body: LIB.autotable }));
     await page.addInitScript(() => sessionStorage.setItem('LSH_SESSION_V1', JSON.stringify({ username: 'trainer-ci', fullName: 'CI Trainer', batchId: 'B1', userType: 'Admin' })));
