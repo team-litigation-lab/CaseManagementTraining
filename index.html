@@ -746,7 +746,7 @@
             <!-- the case's own keys on the left (its summary, archive, discard, save); the clock and the way out on the right (#classification-bar,
                  shown in this bottom row by the layout: it stays first in the page, as the case's dropdowns are counted from the top) -->
             <button id="download-summary-btn" type="button" onclick="requestDownload()" class="cab-btn cab-summary" title="Download Case Summary (PDF)">📄 <span class="lbl">Case Summary</span></button>
-            <button id="cab-archive" type="button" class="cab-btn cab-archive" onclick="archiveCaseAsDraft()" title="Save as a draft, with no Case ID yet">🗄 Archive</button>
+            <button id="cab-archive" type="button" class="cab-btn cab-archive" onclick="oneCaseSave(archiveCaseAsDraft)" title="Save as a draft, with no Case ID yet">🗄 Archive</button>
             <button id="cab-discard" type="button" class="cab-btn cab-discard" onclick="discardCase()">🗑 Discard Case</button>
             <span id="autosave-indicator" class="cab-note" aria-live="polite"></span>
             <!-- one key for both: 💾 Save Case for a new case or a draft (it gets its Case ID), ⟳ Update Case once a saved case

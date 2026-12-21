@@ -1601,7 +1601,17 @@
         // 💾 Save Case / ⟳ Update Case, one key: a saved (final) case that's open is updated as it is; anything else
         // (a new case, a draft) is saved and gets its Case ID.
         function saveOrUpdateCase() {
-            return (currentCaseId !== null && !currentCaseIsDraft) ? updateCase() : saveCase();
+            return oneCaseSave(() => (currentCaseId !== null && !currentCaseIsDraft) ? updateCase() : saveCase());
+        }
+        // One save from the case's keys at a time: a double-click on 💾 Save Case (or 🗄 Archive) sent two saves of a
+        // new case before the first came back, and the server made two cases of it, each with its own Case ID. A press
+        // while a save is on its way gets that save instead of starting another.
+        let _caseKeySave = null;
+        function oneCaseSave(run) {
+            if (_caseKeySave) return _caseKeySave;
+            const p = Promise.resolve(run()).finally(() => { if (_caseKeySave === p) _caseKeySave = null; });
+            _caseKeySave = p;
+            return p;
         }
         function paintSaveKey() {
             const b = document.getElementById('cab-save'); if (!b) return;
