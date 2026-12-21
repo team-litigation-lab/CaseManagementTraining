@@ -273,6 +273,18 @@ const failures = []; const fail = (m) => failures.push(m);
     await page.click('#task-inbox .accept');
     if (!(await page.isVisible('#task-inbox .task-card'))) fail('Accept with no case open dropped the task');
     await page.evaluate(() => openMockCase('MC-14', { silent: true })); await page.waitForTimeout(400);
+    // a library file's narrative goes in the Case Narrative box, not in Location of Incident (the card's first box: it used
+    // to land there, one line running past the box's edge, the narrative box empty)
+    const nar = await page.evaluate(() => ({ narr: document.getElementById('case-narrative-field').textContent.trim(), loc: document.getElementById('kf-incident-location').textContent.trim(),
+        want: (MOCK_CASES.find(c => c.id === 'MC-14') || {}).narrative || '' }));
+    if (!nar.want || nar.narr !== nar.want.trim() || nar.loc === nar.want.trim()) fail(`a library file's narrative isn't in the Case Narrative box: ${JSON.stringify({ narr: nar.narr.slice(0, 60), loc: nar.loc.slice(0, 60) })}`);
+    // a case saved while that happened: the narrative is moved back out of Location of Incident when it loads
+    const moved = await page.evaluate(() => {
+        const loc = document.getElementById('kf-incident-location'), narr = document.getElementById('case-narrative-field'), t = narr.textContent;
+        narr.textContent = ''; loc.textContent = t; window.afterKeyedApplied();
+        return { narr: narr.textContent === t, loc: loc.textContent === '' };
+    });
+    if (!moved.narr || !moved.loc) fail(`a narrative saved in Location of Incident isn't moved back to the Case Narrative box: ${JSON.stringify(moved)}`);
     const before = await page.locator('#task-body tr').count();
     await page.click('#task-inbox .accept'); await page.waitForTimeout(300);
     const tasks = await page.evaluate(() => [...document.querySelectorAll('#task-body tr')].map(r => r.innerText).join(' | '));

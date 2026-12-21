@@ -600,6 +600,7 @@
 
     // After a case loads (or the editor is cleared): redraw what depends on the saved sections.
     window.afterKeyedApplied = function () {
+        moveMisplacedNarrative();
         // a case opened (or the editor cleared): with case costs, its Case Costs boxes hold their shares (it was saved that
         // way); with none, what's in them was typed. (Not what the last case's boxes were.)
         const hasCosts = caseCostsTotal() > 0;
@@ -870,6 +871,16 @@
 
     /* ---------- Location of Incident: one line ---------- */
     // Enter already finishes the field (app.js); a pasted address comes in as one line of plain text.
+    // A case saved while a library file's narrative went into Location of Incident (training-library.js, fixed): the facts
+    // of loss in a one-line address box, run on past its edge, and the narrative box empty. Put them back where they belong.
+    function moveMisplacedNarrative() {
+        const loc = $id('kf-incident-location'), narr = $id('case-narrative-field');
+        if (!loc || !narr || narr.textContent.trim()) return;
+        const t = loc.textContent.trim();
+        if (t.length < 120 || !/[.!?]\s/.test(t)) return;   // an address is short, without sentences
+        narr.textContent = t; loc.textContent = '';
+        narr.dispatchEvent(new Event('input', { bubbles: true }));
+    }
     function initLocationLine() {
         const el = $id('kf-incident-location'); if (!el) return;
         el.addEventListener('paste', e => {
