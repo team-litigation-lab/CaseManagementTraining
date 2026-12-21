@@ -1436,7 +1436,7 @@
                         <div class="review-entry">
                             <div class="review-entry-header">
                                 <div class="review-entry-case">${esc(e.clientName || 'Unnamed Client')}${e.caseId ? ' · ' + esc(e.caseId) : ''}</div>
-                                <div class="review-entry-time">${new Date(e.createdAt).toLocaleString()}</div>
+                                <div class="review-entry-time">${serverTime(e.createdAt)}</div>
                             </div>
                             <div class="review-finding-list">
                                 ${e.findings.map(f => `
@@ -1464,13 +1464,13 @@
                                     <div style="margin-top:6px; display:flex; justify-content:flex-end;">
                                         <button class="btn-primary" style="padding:6px 14px; font-size:10px; border-radius:5px;" onclick="saveTrainerComment(${e.id})">Save Note</button>
                                     </div>
-                                    ${e.trainerComment && e.commentUpdatedAt ? `<div class="review-comment-meta">— ${esc(e.trainerName || e.trainerUsername || 'Trainer')}, ${new Date(e.commentUpdatedAt).toLocaleString()}</div>` : ''}
+                                    ${e.trainerComment && e.commentUpdatedAt ? `<div class="review-comment-meta">— ${esc(e.trainerName || e.trainerUsername || 'Trainer')}, ${serverTime(e.commentUpdatedAt)}</div>` : ''}
                                 </div>
                             ` : e.trainerComment ? `
                                 <div class="review-comment-box">
                                     <label>📝 Note from your trainer</label>
                                     <div class="review-comment-readonly">${esc(e.trainerComment)}</div>
-                                    ${e.commentUpdatedAt ? `<div class="review-comment-meta">— ${esc(e.trainerName || 'Your trainer')}, ${new Date(e.commentUpdatedAt).toLocaleString()}</div>` : ''}
+                                    ${e.commentUpdatedAt ? `<div class="review-comment-meta">— ${esc(e.trainerName || 'Your trainer')}, ${serverTime(e.commentUpdatedAt)}</div>` : ''}
                                 </div>
                             ` : ''}
                         </div>
@@ -2729,6 +2729,12 @@
             const t = Date.parse(s.replace(' ', 'T') + (/[zZ]|[+-]\d\d:?\d\d$/.test(s) ? '' : 'Z'));
             return isFinite(t) ? t : 0;
         }
+        // A time the server stamped (a case's last save, a review, a trainer's note, a version, a log line), as a date and
+        // time on this computer's clock. Read with new Date() they came out as if UTC were local time: 8 hours early in Manila.
+        function serverTime(raw) {
+            const t = seenAt(raw);
+            return t ? new Date(t).toLocaleString() : '\u2014';
+        }
         // Flat list, no Batch ID grouping — sorted online-first, then by
         // most recently seen.
         function renderMonitoringOnline(list) {
@@ -2817,7 +2823,7 @@
             container.innerHTML = logs.map(function (l) {
                 return '<div class="reg-row"><div class="reg-info">' +
                     '<b>' + l.label + (l.durationSeconds != null ? ' <span class="status-pill status-approved">' + formatDuration(l.durationSeconds) + '</span>' : '') + '</b>' +
-                    '<div class="reg-meta">' + (l.actorUsername ? '@' + l.actorUsername : 'System') + (l.actorBatch ? ' \u00B7 Batch ' + l.actorBatch : '') + ' \u00B7 ' + new Date(l.occurredAt).toLocaleString() + '</div>' +
+                    '<div class="reg-meta">' + (l.actorUsername ? '@' + l.actorUsername : 'System') + (l.actorBatch ? ' \u00B7 Batch ' + l.actorBatch : '') + ' \u00B7 ' + serverTime(l.occurredAt) + '</div>' +
                     // which case a look at its full SSN was on (case-alerts.js → /api/case-activity)
                     (l.action === 'ssn-view' && l.details ? '<div class="reg-meta">' + escapeHtmlAttr([l.details.caseId ? 'Case ' + l.details.caseId : '', l.details.client || ''].filter(Boolean).join(' \u00B7 ') || 'a case') + '</div>' : '') +
                     '</div></div>';
@@ -2852,7 +2858,7 @@
                     (c.ownerUsername || '').toLowerCase().includes(query)
                 );
             }
-            list.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+            list.sort((a, b) => seenAt(b.updatedAt) - seenAt(a.updatedAt));
             // a ticked case that's gone (deleted elsewhere) is no longer ticked
             _caseLogsSelected.forEach(id => { if (!_repoCache.some(c => c.id === id)) _caseLogsSelected.delete(id); });
             _caseLogsShown = list.map(c => c.id);
@@ -2864,7 +2870,7 @@
                 const name = escapeHtmlAttr(c.clientName || 'Untitled Case');
                 return '<div class="reg-row" data-case-row="' + c.id + '"><label class="case-logs-pick" title="Select to delete"><input type="checkbox" aria-label="Select ' + name + '"' + (_caseLogsSelected.has(c.id) ? ' checked' : '') + ' onchange="toggleCaseLogPick(' + c.id + ', this.checked)"></label><div class="reg-info" style="flex:1;">' +
                     '<b>' + name + ' <span class="status-pill ' + (c.isDraft ? 'status-pending' : 'status-approved') + '">' + (c.isDraft ? 'DRAFT' : escapeHtmlAttr(c.phase || '')) + '</span></b>' +
-                    '<div class="reg-meta">By ' + escapeHtmlAttr(c.submittedBy || c.ownerUsername) + ' \u00B7 Case ID ' + escapeHtmlAttr(c.caseId || '\u2014') + ' \u00B7 Modified ' + new Date(c.updatedAt).toLocaleString() + '</div>' +
+                    '<div class="reg-meta">By ' + escapeHtmlAttr(c.submittedBy || c.ownerUsername) + ' \u00B7 Case ID ' + escapeHtmlAttr(c.caseId || '\u2014') + ' \u00B7 Modified ' + serverTime(c.updatedAt) + '</div>' +
                     '</div><div style="display:flex;gap:8px;">' +
                     '<button class="mini-btn" style="background:var(--navy);color:white;" onclick="openCaseVersions(' + c.id + ', event)">See Previous Versions</button>' +
                     '<button class="mini-btn" style="background:#16a34a;color:white;" onclick="openCaseLogsFullView(' + c.id + ', event)">View Full Case</button>' +
@@ -2929,7 +2935,7 @@
             container.innerHTML = versions.map(function (v) {
                 return '<div class="reg-row" style="cursor:pointer;" onclick="openCaseVersionView(' + Number(caseRepositoryId) + ', ' + Number(v.id) + ')"><div class="reg-info">' +
                     '<b>' + e(v.clientName || 'Untitled Case') + ' <span class="status-pill ' + (v.isDraft ? 'status-pending' : 'status-approved') + '">' + (v.isDraft ? 'DRAFT' : e(v.phase || '')) + '</span></b>' +
-                    '<div class="reg-meta">Saved by ' + e(v.savedBy || '\u2014') + (v.savedByBatch ? ' \u00B7 Batch ' + e(v.savedByBatch) : '') + ' \u00B7 ' + new Date(v.savedAt).toLocaleString() + '</div>' +
+                    '<div class="reg-meta">Saved by ' + e(v.savedBy || '\u2014') + (v.savedByBatch ? ' \u00B7 Batch ' + e(v.savedByBatch) : '') + ' \u00B7 ' + serverTime(v.savedAt) + '</div>' +
                     '</div><div style="font-size:11px;color:#64748b;">View &rarr;</div></div>';
             }).join('');
         }
@@ -2967,7 +2973,7 @@
                     { title: 'case-logs-view-title', sub: 'case-logs-view-sub', meta: 'case-logs-view-meta', body: 'case-logs-view-body' },
                     {
                         title: 'Previous Version \u2014 ' + (v.clientName || 'Unnamed'),
-                        sub: 'Saved by ' + (v.savedBy || '\u2014') + ' \u00B7 ' + new Date(v.savedAt).toLocaleString(),
+                        sub: 'Saved by ' + (v.savedBy || '\u2014') + ' \u00B7 ' + serverTime(v.savedAt),
                         metaHtml: '<div class="reg-meta" style="margin-bottom:10px;">' + (v.isDraft ? 'DRAFT (no Case ID yet)' : ('Case ID ' + escapeHtmlAttr(v.caseId || ''))) + ' \u00B7 Phase: ' + escapeHtmlAttr(v.phase || '\u2014') + '</div>'
                     },
                     v.content
@@ -2994,7 +3000,7 @@
                     { title: 'case-logs-view-title', sub: 'case-logs-view-sub', meta: 'case-logs-view-meta', body: 'case-logs-view-body' },
                     {
                         title: 'Full Case \u2014 ' + (c.clientName || 'Unnamed'),
-                        sub: 'Current version \u00B7 last saved ' + new Date(c.updatedAt).toLocaleString(),
+                        sub: 'Current version \u00B7 last saved ' + serverTime(c.updatedAt),
                         metaHtml: '<div class="reg-meta" style="margin-bottom:10px;">' + (c.isDraft ? 'DRAFT (no Case ID yet)' : ('Case ID ' + escapeHtmlAttr(c.caseId || ''))) + ' \u00B7 Phase: ' + escapeHtmlAttr(c.phase || '\u2014') + ' \u00B7 By ' + escapeHtmlAttr(c.submittedBy || c.ownerUsername || '') + '</div>'
                     },
                     c.content
@@ -3027,7 +3033,7 @@
                 document.getElementById('monitor-case-meta').innerHTML =
                     '<div class="reg-meta" style="margin-bottom:10px;">Client: <b>' + escapeHtmlAttr(c.clientName || 'Unnamed') + '</b> &middot; Phase: ' + escapeHtmlAttr(c.phase || '\u2014') +
                     ' &middot; ' + (c.isDraft ? 'DRAFT (no Case ID yet)' : ('Case ID ' + escapeHtmlAttr(c.caseId || ''))) +
-                    ' &middot; Last saved ' + new Date(c.updatedAt).toLocaleString() + '</div>';
+                    ' &middot; Last saved ' + serverTime(c.updatedAt) + '</div>';
                 if (_emptyCaptureAreaTemplate) {
                     const offscreen = inertCaseCopy();
                     applyCaseContentToDOM(c.content, offscreen);
@@ -3808,7 +3814,7 @@
             const rec = _repoCache.find(i => i.id === currentCaseId);
             const submittedBy = (rec && rec.submittedBy) || session.fullName;
             const submittedByBatch = (rec && rec.submittedByBatch) || session.batchId;
-            const submittedAt = (rec && rec.submittedAt) ? new Date(rec.submittedAt).toLocaleString() : producedAt;
+            const submittedAt = (rec && rec.submittedAt) ? serverTime(rec.submittedAt) : producedAt;
             const realCaseId = document.getElementById('case-id-field').innerText.trim();
 
             let printSequence = 1;

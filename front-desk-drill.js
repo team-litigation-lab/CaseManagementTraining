@@ -66,6 +66,14 @@
     'use strict';
     const $id = (id) => document.getElementById(id);
     const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    // When a call was saved, on this computer's clock (YYYY-MM-DD HH:MM). The server stamps it in UTC with no zone on it
+    // ("2026-12-21 07:00:00"); shown as it came, a trainee in Manila saw their 3 PM call listed at 07:00.
+    const savedWhen = (raw) => {
+        const s = String(raw || ''), t = Date.parse(s.replace(' ', 'T') + (/[zZ]|[+-]\d\d:?\d\d$/.test(s) ? '' : 'Z'));
+        if (!isFinite(t)) return s.slice(0, 16);
+        const d = new Date(t), p = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    };
     const session = () => (typeof getSession === 'function' ? getSession() : null);
     const isAdmin = () => { const s = session(); return !!(s && s.userType === 'Admin'); };
 
@@ -642,7 +650,7 @@
                 ${team.map(t => `<tr><td><b>${esc(t.name)}</b><br><span style="color:#64748b">${esc(t.batch)}</span></td><td>${t.n}${t.practice ? `<br><span style="color:#64748b">${t.practice} practice</span>` : ''}${t.lines ? `<br><span style="color:#64748b">${t.lines} line call${t.lines === 1 ? '' : 's'}${t.graded ? ` (${t.graded} graded)` : ''}</span>` : ''}</td><td><b>${t.score}%</b><br><span style="color:#64748b">best ${t.best}%</span></td><td>${t.find}</td><td>${t.auth}</td><td>${t.act}</td><td>${t.secs}</td></tr>`).join('')}</tbody></table>` : `<p style="color:#64748b;font-size:12px;margin:0">${filtered ? 'No calls match.' : 'No drills completed yet.'}</p>`}</div>` + savedListHTML(rows, true);
         }
         return `<div class="fdd-sec"><h4>My results</h4>${all.length ? filterHTML() : ''}${rows.length ? `<table class="fdd-tbl"><thead><tr><th>Date</th><th>Type</th><th>Score</th><th>Find</th><th>Auth</th><th>Handle</th><th>Sec/call</th></tr></thead><tbody>
-            ${rows.slice(0, 15).map(r => `<tr><td>${esc(String(r.created_at || '').slice(0, 16))}</td><td>${rowType(r)}</td><td><b>${r.score}%</b></td>${isLineRow(r) ? '<td>—</td><td>—</td><td>—</td>' : `<td>${r.find_pct}%</td><td>${r.auth_pct}%</td><td>${r.action_pct}%</td>`}<td>${r.avg_seconds}</td></tr>`).join('')}</tbody></table>` : `<p style="color:#64748b;font-size:12px;margin:0">${history.error ? 'Couldn\'t load results.' : filtered ? 'No calls match.' : 'No calls yet. Your scores will appear here and on your trainer\'s team view.'}</p>`}</div>` + savedListHTML(rows, false);
+            ${rows.slice(0, 15).map(r => `<tr><td>${esc(savedWhen(r.created_at))}</td><td>${rowType(r)}</td><td><b>${r.score}%</b></td>${isLineRow(r) ? '<td>—</td><td>—</td><td>—</td>' : `<td>${r.find_pct}%</td><td>${r.auth_pct}%</td><td>${r.action_pct}%</td>`}<td>${r.avg_seconds}</td></tr>`).join('')}</tbody></table>` : `<p style="color:#64748b;font-size:12px;margin:0">${history.error ? 'Couldn\'t load results.' : filtered ? 'No calls match.' : 'No calls yet. Your scores will appear here and on your trainer\'s team view.'}</p>`}</div>` + savedListHTML(rows, false);
     }
 
     // 🎧 Saved calls: the Call Simulator's practice calls, newest first (an Admin's lists everyone's), each opening
@@ -651,7 +659,7 @@
         const calls = rows.filter(r => r.mode === 'practice' || isLineRow(r)).slice(0, team ? 40 : 15);
         if (!calls.length) return '';
         return `<div class="fdd-sec"><h4>🎧 Saved calls</h4><table class="fdd-tbl"><thead><tr><th>Date</th>${team ? '<th>Trainee</th>' : ''}<th>Call</th><th>Score</th><th></th></tr></thead><tbody>
-            ${calls.map(r => `<tr><td>${esc(String(r.created_at || '').slice(0, 16))}</td>${team ? `<td><b>${esc(r.full_name || r.username)}</b><br><span style="color:#64748b">${esc(r.batch_id || '')}</span></td>` : ''}<td>${rowType(r)}${r.title ? `<br><span style="color:#64748b">${esc(r.title)}</span>` : ''}</td><td><b>${Number(r.score) || 0}%</b>${r.trainer_pct != null ? `<br><span style="color:#0f2148" title="The trainer's scorecard">👤 ${Number(r.trainer_pct) || 0}%</span>` : ''}</td>
+            ${calls.map(r => `<tr><td>${esc(savedWhen(r.created_at))}</td>${team ? `<td><b>${esc(r.full_name || r.username)}</b><br><span style="color:#64748b">${esc(r.batch_id || '')}</span></td>` : ''}<td>${rowType(r)}${r.title ? `<br><span style="color:#64748b">${esc(r.title)}</span>` : ''}</td><td><b>${Number(r.score) || 0}%</b>${r.trainer_pct != null ? `<br><span style="color:#0f2148" title="The trainer's scorecard">👤 ${Number(r.trainer_pct) || 0}%</span>` : ''}</td>
                 <td><button class="fdd-view" onclick="fddSavedCall(${Number(r.id)})">View</button></td></tr>`).join('')}</tbody></table></div>`;
     }
     let SAVED = null;   // the saved call being read
@@ -678,7 +686,7 @@
         const score = Number(row.score) || 0, cls = score >= 85 ? 'ok' : score >= 60 ? 'mid' : 'bad';
         return `<div class="fdd-sec" style="text-align:center"><div style="font-size:10.5px;font-weight:800;letter-spacing:.08em;color:#64748b;text-transform:uppercase">Reception mock call · ${esc(row.full_name || row.username)}</div>
                 <div class="fdd-score">${score}/100</div>
-                <div style="color:#64748b">${esc(String(row.created_at || '').slice(0, 16))}${d.points != null ? ` · ${Number(d.points)}/${Number(d.outOf) || 0} points` : ''}${d.secs != null ? ` · ⏱ ${fmtSec(Number(d.secs) || 0)}` : ''}${d.voice === 'live' ? ' · live voice' : ''}</div></div>
+                <div style="color:#64748b">${esc(savedWhen(row.created_at))}${d.points != null ? ` · ${Number(d.points)}/${Number(d.outOf) || 0} points` : ''}${d.secs != null ? ` · ⏱ ${fmtSec(Number(d.secs) || 0)}` : ''}${d.voice === 'live' ? ' · live voice' : ''}</div></div>
             ${rv.breach ? `<div class="fdd-fb bad"><div class="fdd-breach" style="margin:0">⚠ Disclosure: ${esc(rv.breachNote || 'information was shared that shouldn\'t have been')}.</div></div>` : ''}
             ${items.length ? `<div class="fdd-sec"><h4>Scorecard</h4>${rubricHTML({ items })}</div>` : ''}
             <div class="fdd-fb ${cls}"><div>${d.find ? '✓' : '✗'} <b>File:</b> ${k ? `${esc(k.id)} · ${esc(k.client.name)} (${esc(k.caseNumber || '')})` : esc(d.mock || 'not in the system')}</div>
@@ -2014,7 +2022,7 @@ Reply with exactly this JSON:
         return `<div class="fdd-sec" style="text-align:center"><div style="font-size:10.5px;font-weight:800;letter-spacing:.08em;color:#64748b;text-transform:uppercase">${esc(d.line || '')} · ${d.mode === 'graded' ? 'graded call' : 'practice'} · ${esc(row.full_name || row.username)}</div>
                 <div class="fdd-score">${score}/100</div>
                 <div style="color:#334155;font-weight:700">${esc(d.title || '')}</div>
-                <div style="color:#64748b">${esc(String(row.created_at || '').slice(0, 16))} · ${esc(d.caller || '')}${d.secs != null ? ` · ⏱ ${fmtSec(Number(d.secs) || 0)}` : ''}${d.voice === 'live' ? ' · live voice' : ''}</div></div>
+                <div style="color:#64748b">${esc(savedWhen(row.created_at))} · ${esc(d.caller || '')}${d.secs != null ? ` · ⏱ ${fmtSec(Number(d.secs) || 0)}` : ''}${d.voice === 'live' ? ' · live voice' : ''}</div></div>
             ${d.file ? `<div class="fdd-fb ${d.file.ok ? 'ok' : 'bad'}">${d.file.ok ? '✓' : '✗'} <b>File:</b> ${esc(d.file.id)}${d.file.ok ? '' : ` (picked ${esc(d.file.picked || 'none')})`}</div>` : ''}
             ${d.scorecard ? (isAdmin() && history && history.isAdmin ? trainerEditHTML(row, d) : d.trainer ? scorecardHTML(d.trainer, trainerCap(d.trainer), 'fdd-sc-trainer') : '') : ''}
             ${scorecardHTML(d.scorecard, AUTO_CAP)}

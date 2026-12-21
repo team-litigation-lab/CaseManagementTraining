@@ -170,6 +170,10 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/double-submit.cjs
+      - name: Server times on the reader's clock (My Dashboard, Call Simulator results, Monitoring, versions, Server Logs on Manila time)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/server-times.cjs
       - name: Known gaps (no Lock / Unlock, no Clear old data, Trainer Notes for trainees, saved Reception Simulator calls)
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
