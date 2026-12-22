@@ -1501,6 +1501,18 @@
                 .catch(() => showToast('Network error saving note.', 'error'));
         }
 
+        // The client's name as typed in the case header ('' when there's none).
+        function typedClientName() {
+            const f = document.getElementById('client-name-field');
+            return ((f && f.innerText) || '').split('\n')[0].trim();
+        }
+        function askForClientName(what) {
+            showToast(`Enter the client's name before ${what === 'archive' ? 'archiving' : 'saving'} the case.`, 'error', 6000,
+                'A case is filed under its client\'s name: type it in Client\'s Name at the top of the case.');
+            const f = document.getElementById('client-name-field');
+            if (f && f.focus) f.focus();
+        }
+
         /* ---------- Save Case (permanent — assigns the real Case ID) ----------
            If this case has never been permanently saved before (a brand-new
            case, or a draft opened via "Archive Case (Save as Draft)"), a real
@@ -1516,8 +1528,14 @@
                 showToast('You can only view this case — only its owner or an Admin can modify it.', 'error');
                 return quiet ? { ok: false, error: 'You can only view this case.' } : undefined;
             }
+            // A case is saved, and given its permanent Case ID, only under a client's name: a press on an empty
+            // editor used to use up a Case ID on an "Unnamed Client" case that then sat in the Case Library.
+            const clientName = typedClientName();
+            if (!clientName) {
+                if (quiet) return { ok: false, error: 'Enter the client\'s name before saving the case.' };
+                askForClientName('save'); return;
+            }
             const content = buildCaseContentPayload();
-            const clientName = (document.getElementById('client-name-field').innerText.split('\n')[0] || 'Unnamed Client').trim();
             const phase = document.getElementById('display-phase').innerText;
             const medTotal = document.getElementById('med-total') ? document.getElementById('med-total').innerText : '';
             const gen = _editorGen, sig = caseSig();   // what's being sent (typing during the save is still unsaved)
@@ -1572,8 +1590,9 @@
                 showToast('You can only view this case — only its owner or an Admin can modify it.', 'error');
                 return;
             }
+            const clientName = typedClientName();   // a draft is filed under the client's name too
+            if (!clientName) { askForClientName('archive'); return; }
             const content = buildCaseContentPayload();
-            const clientName = (document.getElementById('client-name-field').innerText.split('\n')[0] || 'Unnamed Client').trim();
             const phase = document.getElementById('display-phase').innerText;
             const medTotal = document.getElementById('med-total') ? document.getElementById('med-total').innerText : '';
             const targetId = (currentCaseId !== null && currentCaseIsDraft) ? currentCaseId : null;

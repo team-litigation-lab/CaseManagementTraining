@@ -506,6 +506,8 @@ Both sit under the case's top bar, above the tabs, so they're seen on every tab 
 
 **Saving shows a notification, not an OK.** Save Case, Archive Case and Update Case (and an attachment that can't be added) say how it went in a toast that goes away on its own; there is no OK to press.
 
+**A case needs its client's name.** Save Case and Archive Case on an editor with Client's Name blank save nothing: the toast says to enter the client's name and the cursor goes to it. The server refuses to give a Case ID to a case with no client's name too (`functions/api/case-repository.js`), so a mis-click can't use up a Case ID on an "Unnamed Client" case; autosave still keeps nameless work as a draft with no Case ID (tested in `.github/scripts/client-name-required.cjs`).
+
 **Passenger Records** (bottom of Profile) are retired: passengers go in **Parties Involved** (+ Passenger). The block shows only when an older case has passenger rows, with a note pointing to Parties Involved. Its container stays in the page because saved fields are restored by position.
 
 **Location of Incident**: in the case's top bar, next to Date of Loss and SOL.
