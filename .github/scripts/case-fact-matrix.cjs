@@ -93,12 +93,12 @@ const MC = 'MC-53';
         }));
     });
     const WANT = [
-        { role: 'Client', name: 'John Doe', dob: '04/22/1982', sex: 'Male', street: '2214 Maple Hollow Rd', city: 'Riverton', stateZip: 'GA 30301',
-            ymm: '2019 Honda Civic LX', color: 'Blue', plate: 'JLD-9026', insurance: 'Bluewater Auto Insurance', damage: 'Left side disabling', tow: 'Riverton Towing' },
-        { role: 'At-Fault Driver', name: 'Robert Smith', phone: '(555) 010-6630', dob: '07/19/1979', sex: 'Male', dl: 'S530-4419-7731C',
+        { role: 'Client', name: 'Darius Thackeray', dob: '04/22/1982', sex: 'Male', street: '2214 Maple Hollow Rd', city: 'Riverton', stateZip: 'GA 30301',
+            ymm: '2019 Honda Civic LX', color: 'Blue', plate: 'PLV-9026', insurance: 'Bluewater Auto Insurance', damage: 'Left side disabling', tow: 'Riverton Towing' },
+        { role: 'At-Fault Driver', name: 'Elliot Kerrigan', phone: '(555) 010-6630', dob: '07/19/1979', sex: 'Male', dl: 'S530-4419-7731C',
             street: '118 Larkspur Ln', city: 'Riverton', stateZip: 'GA 30301', ymm: '2017 Chevrolet Silverado 1500', color: 'Black', plate: 'RKT-4471',
             insurance: 'Keystone Mutual Insurance', damage: 'Moderate front / front-right damage' },
-        { role: 'Other', name: 'Kevin Alvarez', phone: '(555) 010-5172', dob: '11/03/1988', sex: 'Male', dl: 'A417-2203-8851C',
+        { role: 'Other', name: 'Rafael Sorensen', phone: '(555) 010-5172', dob: '11/03/1988', sex: 'Male', dl: 'A417-2203-8851C',
             street: '47 Fenwick St', city: 'Riverton', stateZip: 'GA 30301', ymm: '2021 Ford Escape', color: 'Silver', plate: 'HMV-2318',
             insurance: 'Harbor Point Insurance', damage: 'Right side disabling', tow: 'Eastline Auto Body', ems: 'Yes' }
     ];
@@ -113,13 +113,13 @@ const MC = 'MC-53';
         });
     });
     // each carrier on its own unit and nowhere else
-    const carriers = { 'Keystone Mutual': 'Robert Smith', 'Harbor Point': 'Kevin Alvarez', 'Bluewater Auto': 'John Doe' };
+    const carriers = { 'Keystone Mutual': 'Elliot Kerrigan', 'Harbor Point': 'Rafael Sorensen', 'Bluewater Auto': 'Darius Thackeray' };
     Object.entries(carriers).forEach(([carrier, who]) => {
         const on = rows.filter(r => String(r.insurance || '').includes(carrier)).map(r => r.name);
         if (on.join() !== who) fail(`${carrier} is on ${on.join(', ') || 'no unit'} instead of ${who} alone`);
     });
     // the policy numbers, on the right rows
-    const policies = { 'KMI-PA-7731045': 'Robert Smith', 'HPA-4402917': 'Kevin Alvarez', 'BWA-209-66184': 'John Doe' };
+    const policies = { 'KMI-PA-7731045': 'Elliot Kerrigan', 'HPA-4402917': 'Rafael Sorensen', 'BWA-209-66184': 'Darius Thackeray' };
     Object.entries(policies).forEach(([policy, who]) => {
         const on = rows.filter(r => String(r.insurance || '').includes(policy)).map(r => r.name);
         if (on.join() !== who) fail(`policy ${policy} is on ${on.join(', ') || 'no unit'} instead of ${who} alone`);
@@ -157,8 +157,8 @@ const MC = 'MC-53';
     if (!/per accident/i.test(file.biLimits || '')) fail(`the BI limits don't say they are per accident: "${file.biLimits}"`);
     if (file.pipum !== 'Bluewater Auto Insurance' || file.pipumPolicy !== 'BWA-209-66184') fail(`the client's own policy is ${file.pipum} / ${file.pipumPolicy}, not Bluewater Auto / BWA-209-66184`);
     if (file.pdCarrier !== 'Keystone Mutual Insurance') fail(`the property damage claim is against "${file.pdCarrier}", not Keystone Mutual Insurance`);
-    if (file.clientPlate !== 'JLD-9026') fail(`the client vehicle's plate on the Property Damage tab is "${file.clientPlate}", not JLD-9026`);
-    for (const want of ['Kevin Alvarez', 'conflict check']) if (!file.crit.includes(want)) fail(`the critical note doesn't mention ${want}: "${file.crit}"`);
+    if (file.clientPlate !== 'PLV-9026') fail(`the client vehicle's plate on the Property Damage tab is "${file.clientPlate}", not PLV-9026`);
+    for (const want of ['Rafael Sorensen', 'conflict check']) if (!file.crit.includes(want)) fail(`the critical note doesn't mention ${want}: "${file.crit}"`);
 
     // ---------- the ⚖ Practice brief: a trainee gets it; the trainer's key stays with Admins ----------
     if (!(await page.isVisible('#mock-banner button:has-text("Practice brief")'))) fail('a trainee has no ⚖ Practice brief button on the case banner');
@@ -169,7 +169,7 @@ const MC = 'MC-53';
         return { open: p.classList.contains('open'), text: p.innerText, entities: [...p.querySelectorAll('.mpb-cf .who')].map(x => x.textContent), steps: [...p.querySelectorAll('.mpb-step .t')].map(x => x.textContent.trim()), points: p.querySelectorAll('.mpb-step li').length };
     });
     if (!brief.open) fail('the ⚖ Practice brief panel did not open');
-    const ENTITIES = ['John Doe', 'Robert Smith', 'Keystone Mutual Insurance', 'Kevin Alvarez', 'Harbor Point Insurance', 'Bluewater Auto Insurance'];
+    const ENTITIES = ['Darius Thackeray', 'Elliot Kerrigan', 'Keystone Mutual Insurance', 'Rafael Sorensen', 'Harbor Point Insurance', 'Bluewater Auto Insurance'];
     for (const e of ENTITIES) if (!brief.entities.includes(e)) fail(`the practice brief's conflict roster is missing ${e} (it has ${brief.entities.join(', ') || 'nobody'})`);
     if (brief.entities.length !== ENTITIES.length) fail(`the conflict roster lists ${brief.entities.length} entities, not the six the file requires`);
     const wantSteps = await page.evaluate(id => MOCK_CASES.find(c => c.id === id).practice.steps.map(s => s.title), MC);
@@ -194,7 +194,7 @@ const MC = 'MC-53';
     const afterReopen = await page.evaluate(() => document.querySelectorAll('#kx-parties > .kx-row').length);
     if (afterReopen !== WANT.length) fail(`reopening their saved work showed ${afterReopen} units instead of ${WANT.length}`);
     // a save made before the file carried its parties (the tab saved empty) gets them back from the file
-    mine = { id: 1, caseId: 'LSH-2026-MVA-000001', clientName: 'John Doe', isDraft: false, canEdit: true,
+    mine = { id: 1, caseId: 'LSH-2026-MVA-000001', clientName: 'Darius Thackeray', isDraft: false, canEdit: true,
         content: Object.assign({}, mine.content, { keyed: Object.assign({}, mine.content.keyed, { 'kx-parties': { html: '', sels: [] } }) }) };
     await page.evaluate(id => { closeMockCase(); openMockCase(id, { silent: true }); }, MC); await page.waitForTimeout(1000);
     const older = await page.evaluate(() => [...document.querySelectorAll('#kx-parties > .kx-row select[data-role]')].map(x => x.value));
@@ -210,7 +210,7 @@ const MC = 'MC-53';
     await admin.evaluate(() => openCallsPanel()); await admin.waitForTimeout(300);
     // (the callers' names are drawn in capitals, so match without case)
     const key = (await admin.evaluate(() => document.getElementById('mock-calls-panel').innerText)).toLowerCase();
-    for (const want of ['kevin alvarez', 'riverton towing', '04/22/1982', 'unauthorized practice of law']) if (!key.includes(want)) fail(`the trainer's caller scenarios on ${MC} don't mention ${want}`);
+    for (const want of ['rafael sorensen', 'riverton towing', '04/22/1982', 'unauthorized practice of law']) if (!key.includes(want)) fail(`the trainer's caller scenarios on ${MC} don't mention ${want}`);
     await admin.evaluate(() => openPracticePanel()); await admin.waitForTimeout(300);
     if (!(await admin.evaluate(() => document.getElementById('mock-calls-panel').classList.contains('open')))) fail('the practice brief did not open for a trainer');
     await admin.close();

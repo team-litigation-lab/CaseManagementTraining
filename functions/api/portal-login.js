@@ -10,19 +10,12 @@
 //     (revoked and suspended accounts stay blocked: those are an administrator closing an account, not a ruling
 //     on a registration). A trainee with no CMS account gets one, already approved, so nobody registers twice —
 //     registration is on the Portal now (api/register.js refuses it here), so there is nowhere else to make one.
-import { json, logActivity, createSessionToken, sessionCookie, SESSION_MAX_SECONDS, upsertSessionHeartbeat, buildFullName, batchKey, shortenOldBatchIds, isUsernameTombstoned } from '../_utils.js';
+import { json, logActivity, createSessionToken, sessionCookie, SESSION_MAX_SECONDS, upsertSessionHeartbeat, buildFullName, shortenOldBatchIds, isUsernameTombstoned } from '../_utils.js';
 import { ensureGuestTables, recordGuestAccount, cleanGuestBatch, cleanGuestName, guestUsername, parseFullName } from '../_guest.js';
 import { readPortalTicket, portalOnly, portalSecret, adminPasswordsSet, useTicketOnce } from '../_portal.js';
 import { trainerUser, adminPortalUser } from './login.js';
+import { pickTraineeAccount } from '../_trainee-lookup.js';
 
-const normName = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[.,]/g, ' ').replace(/\s+/g, ' ').trim();
-function nameVariants(u) {
-    const f = normName(u.first_name), m = normName(u.mi), l = normName(u.last_name), x = normName(u.suffix);
-    const out = new Set([`${f} ${l}`]);
-    if (m) out.add(`${f} ${m} ${l}`);
-    if (x) { out.add(`${f} ${l} ${x}`); if (m) out.add(`${f} ${m} ${l} ${x}`); }
-    return out;
-}
 // The statuses a Portal ticket does not talk its way past: an administrator closed the account after it was
 // approved. 'Rejected' is deliberately not one of them — a declined CMS registration is a decision about
 // registering, and registering now happens on the Portal, so the Portal's approval reinstates it (below).
@@ -92,34 +85,14 @@ export async function onRequestPost({ request, env }) {
 
     let user, guest = false;
     {
-        const typed = normName(`${who.first} ${who.last}`);
         const batch = cleanGuestBatch(who.batch) || '';
         const { results } = await db.prepare(`SELECT * FROM users WHERE user_type = 'Trainee' AND username NOT LIKE 'guest-%' LIMIT 5000`).all();
-        let matches = (results || []).filter(u => nameVariants(u).has(typed));
-        // Several accounts with the name (often the same person registered twice): narrow it down, never guess.
-        //  1. a registration that was declined isn't an account anyone uses, so it is set aside while another is
-        //     left. This comes BEFORE the Batch ID and not after it: a declined registration carrying the
-        //     trainee's current batch used to win that narrowing and become the only match, and the account they
-        //     actually use was dropped for it — which is how a trainee who had just registered on the Portal was
-        //     told their registration had been declined;
-        //  2. the Portal's Batch ID;
-        //  3. one approved account and the rest still waiting (never signed in, so nothing in them): the approved one.
-        //     Not when one of them is suspended or revoked: the other account mustn't be a way round that.
-        if (matches.length > 1) {
-            const notDeclined = matches.filter(u => u.status !== 'Rejected');
-            if (notDeclined.length) matches = notDeclined;
-        }
-        if (matches.length > 1 && batch) {
-            const narrowed = matches.filter(u => u.batch_id && batchKey(u.batch_id).includes(batchKey(batch)));
-            if (narrowed.length) matches = narrowed;
-        }
-        if (matches.length > 1 && matches.every(u => u.status === 'Approved' || u.status === 'Pending')) {
-            const approved = matches.filter(u => u.status === 'Approved');
-            if (approved.length === 1) matches = approved;
-        }
-        if (matches.length === 1) {
-            user = matches[0];
-        } else if (matches.length > 1) {
+        // Several accounts with the name: narrowed down, never guessed (functions/_trainee-lookup.js, shared with
+        // api/course-cases.js so the case the course grades is in the account the trainee signs in to).
+        const picked = pickTraineeAccount(results, { first: who.first, last: who.last, batch });
+        if (picked.user) {
+            user = picked.user;
+        } else if (picked.ambiguous) {
             return json({ success: false, code: 'NEED_BATCH', error: 'More than one CaseWorX account has your name, so CaseWorX can\'t tell which one is yours. Please tell your trainer: in Master Control → Users they can remove the extra account, or give each one its own Batch ID.' }, 409);
         } else {
             // No registered account under that name. The trainee registered on the Portal and a trainer

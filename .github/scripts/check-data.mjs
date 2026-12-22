@@ -25,7 +25,10 @@
 //     (LSH-<year>-<type code>-<number>: the type code the editor would give the
 //     case type, a year no earlier than the DOL, and a number in the 9xxxxx range
 //     the server's counter never reaches), or a drill caller quotes a case number
-//     that isn't their file's.
+//     that isn't their file's;
+//   - a Training Library file (or a drill call, a crash photo or an ID photo) names one
+//     of the people on the Case Management course's own file, John Doe v. Robert
+//     Smith: the course's Day 1 conflict check on them has to come back clear.
 import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
@@ -238,6 +241,21 @@ for (const [id, cr] of Object.entries(CRASH)) {
         if (!['client', 'other'].includes(ph.vehicle) || !cr[ph.vehicle]) bad(`${where}: a photo of the ${ph.vehicle} vehicle, which the crash doesn't have`);
         if (!PD_AREAS.includes(ph.area)) bad(`${where}: photo area "${ph.area}" isn't an area (${PD_AREAS.join(', ')})`);
     }
+}
+
+// The Case Management course's file is John Doe v. Robert Smith (host driver Kevin Alvarez, resident relative
+// Margaret Doe), and trainees run the Conflict Check on each of them in CaseWorX on Day 1. The check compares the
+// Training Library's files, so none of them may carry those people, in any order or form ("Doe, John", "John A. Doe",
+// "Robert W. Smith", john.doe@…). MC-53 and MC-61 used to, and were renamed.
+{
+    const COURSE_PEOPLE = /\bjohn\b(\s+\w\.?)?\s+doe\b|\bdoe,\s*john\b|\bjohn[._-]?doe\b|\brobert\b(\s+\w\.?)?\s+smith\b|\bsmith,\s*robert\b|\bkevin\b(\s+\w\.?)?\s+alvarez\b|\balvarez,\s*kevin\b|\bmargaret\b(\s+\w\.?)?\s+doe\b|\bdoe,\s*margaret\b/i;
+    for (const c of MOCK_CASES) {
+        const m = JSON.stringify(c).match(COURSE_PEOPLE);
+        if (m) bad(`${c.id}: names "${m[0]}", one of the people on the Case Management course's own file (John Doe v. Robert Smith), so the course's conflict check on them never comes back clear: rename them`);
+    }
+    for (const d of DRILL_CALLS) { const m = JSON.stringify(d).match(COURSE_PEOPLE); if (m) bad(`drill call ${d.id}: names "${m[0]}", one of the people on the Case Management course's own file`); }
+    for (const [id, cr] of Object.entries(CRASH)) { const m = JSON.stringify(cr).match(COURSE_PEOPLE); if (m) bad(`case-photos.js CRASH ${id}: names "${m[0]}", one of the people on the Case Management course's own file`); }
+    for (const f of fs.readdirSync(path.join(ROOT, 'mock-id-photos'))) if (COURSE_PEOPLE.test(f.replace(/-/g, ' '))) bad(`mock-id-photos/${f}: named for one of the people on the Case Management course's own file`);
 }
 
 console.log(`Checked ${MOCK_CASES.length} mock cases and ${DRILL_CALLS.length} drill calls.`);
