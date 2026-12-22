@@ -110,6 +110,14 @@ function around(text, q, n) {
     return (start ? '…' : '') + clip(text.slice(start), n - (start ? 1 : 0));
 }
 
+// A Case ID is permanent and comes from the firm's sequence, so one is given only to a case with a client's
+// name (an empty editor saved by mistake used to take one as "Unnamed Client", the editor's old fallback).
+const NO_CLIENT_NAME = 'Enter the client\'s name before saving the case.';
+function namedClient(name) {
+    const n = String(name || '').trim();
+    return !!n && n.toLowerCase() !== 'unnamed client';
+}
+
 async function snapshotVersion(db, { caseRepositoryId, caseId, clientName, phase, isDraft, content, medTotal, savedBy, savedByBatch }) {
     try {
         await db.prepare(
@@ -314,6 +322,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
         let caseId = existing.case_id;
         let isDraftFlag = existing.is_draft;
         if (finalize && existing.is_draft && !existing.case_id) {
+            if (!namedClient(clientName)) return json({ success: false, error: NO_CLIENT_NAME }, 400);
             try {
                 caseId = await nextCaseId(db, typeCode);
             } catch (e) {
@@ -366,6 +375,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     let caseId = null;
     let isDraftFlag = 1;
     if (!isDraft) {
+        if (!namedClient(clientName)) return json({ success: false, error: NO_CLIENT_NAME }, 400);
         try {
             caseId = await nextCaseId(db, typeCode);
         } catch (e) {

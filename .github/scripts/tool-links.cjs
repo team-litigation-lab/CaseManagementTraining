@@ -14,14 +14,14 @@
 // Checks (the API, with PORTAL_SSO_SECRET set, so the CMS checks the signature itself and never
 // calls the Portal): a real ticket signs the registered trainee in; one signed with another secret,
 // one whose signature or payload is altered, an expired one and one dated too far ahead are all
-// refused, with no session cookie; an administrator's and the Portal's own ticket never sign anyone
-// in; the status says it verifies here.
+// refused, with no session cookie; the Portal's own ticket never signs anyone in, and an administrator's
+// signs that trainer in once (used again, refused); the status says it verifies here.
 // Checks (in a browser): arriving with a ticket signs the trainee in with no log-in form and no
 // Portal notice, takes the ticket out of the address bar, and opens what the link asked for — the
 // Call Simulator (?calls=1&program=&line=&mode=graded), the Front Desk Drill (?drill=1), a Training
 // Library case (?mock=), the Training Library / Case Library (?library=1), the Intake folder
-// (?intake=1) and the Firm Calendar (?calendar=1); an administrator's ticket shows the admin
-// password instead of signing anyone in; an expired ticket leaves the normal sign-in in place and
+// (?intake=1) and the Firm Calendar (?calendar=1); an administrator's ticket signs that trainer
+// in as an Admin, with no password; an expired ticket leaves the normal sign-in in place and
 // grants nothing.
 // Usage: node .github/scripts/tool-links.cjs   (from the repository root; needs `npm i playwright`, Node 22.13+)
 const { chromium } = require('playwright');
