@@ -1,8 +1,8 @@
 // GET /api/session → { success, user: { username, fullName, batchId, userType } } for the sign-in this browser's
-// cookie holds, or 401 when there is none (signed out, 8 hours with no activity, suspended or revoked: requireSession).
+// cookie holds, or 401 when there is none (signed out, an Admin idle for 8 hours, suspended or revoked: requireSession).
 //
 // A CaseWorX tab keeps who it is in sessionStorage (app.js), which the browser empties when the tab or the browser
-// is closed. The sign-in itself lasts until 8 hours with no activity (_utils.js, SESSION_IDLE_SECONDS), so a page
+// is closed. The sign-in itself outlasts that (_utils.js, idleLimitSeconds), so a page
 // opened with no session of its own asks here and carries on as the account the cookie belongs to, instead of
 // showing the sign-in screen again. Only ever the cookie's own account: nothing in the request picks who.
 import { json, requireSession } from '../_utils.js';

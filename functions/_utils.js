@@ -95,7 +95,7 @@ export function clearSessionCookie() {
 export const HEARTBEAT_GRACE_SECONDS = 120;
 
 /**
- * How long a sign-in lasts with nobody using it: 8 hours. Closing the tab or the browser no longer signs anyone
+ * How long an Admin's sign-in lasts with nobody using it: 8 hours (trainees: see idleLimitSeconds). Closing the tab or the browser no longer signs anyone
  * out; a session ends after 8 hours with no heartbeat from any of its pages (an open CaseWorX page beats every
  * 30 s), on Log Out, or when the account is suspended or revoked (requireSession re-checks that every request).
  * SESSION_MAX_SECONDS is the signed token's (and the cookie's) own lifetime: long, so the 8-hour rule is the one
@@ -103,6 +103,11 @@ export const HEARTBEAT_GRACE_SECONDS = 120;
  */
 export const SESSION_IDLE_SECONDS = 8 * 60 * 60;
 export const SESSION_MAX_SECONDS = 30 * 24 * 60 * 60;
+/**
+ * How long this account may go unused and stay signed in. A trainee is never signed out for being idle: only the
+ * cookie's own lifetime applies (30 days, renewed while in use). Admins, who see everyone's data, keep the 8-hour rule.
+ */
+export const idleLimitSeconds = (userType) => userType === 'Trainee' ? SESSION_MAX_SECONDS : SESSION_IDLE_SECONDS;
 
 /**
  * 🔁 The same session in a fresh SESSION_MAX_SECONDS cookie once its token is more than a day old ('' when it isn't): a sign-in
@@ -117,15 +122,15 @@ export async function renewedSessionCookie(env, session) {
 }
 
 /**
- * True when the user's heartbeats row was touched within SESSION_IDLE_SECONDS (8 hours of no activity ends a
- * session) — even if the signed cookie has not reached its Max-Age yet.
+ * True when the user's heartbeats row was touched within idleLimitSeconds (8 hours of no activity ends an Admin's
+ * session; a trainee's isn't ended by it). Logging out deletes the row, which ends the session — even if the signed cookie has not reached its Max-Age yet.
  */
-export async function isSessionHeartbeatAlive(db, username) {
+export async function isSessionHeartbeatAlive(db, username, userType) {
     const row = await db.prepare(
         `SELECT 1 AS ok FROM heartbeats
          WHERE username = ?
          AND datetime(last_seen) >= datetime('now', ?)`
-    ).bind(username, `-${SESSION_IDLE_SECONDS} seconds`).first();
+    ).bind(username, `-${idleLimitSeconds(userType)} seconds`).first();
     return !!row;
 }
 
@@ -206,7 +211,7 @@ export async function requireSession(request, env, { adminOnly = false, skipHear
     // fix that out for the rest of the token's lifetime. Every other
     // caller still goes through the freshness check as before.
     if (!skipHeartbeatCheck) {
-        const alive = await isSessionHeartbeatAlive(env.DB, payload.username);
+        const alive = await isSessionHeartbeatAlive(env.DB, payload.username, payload.userType);
         if (!alive) {
             return { ok: false, response: json({ success: false, error: 'Session expired.', code: 'SESSION_EXPIRED' }, 401) };
         }

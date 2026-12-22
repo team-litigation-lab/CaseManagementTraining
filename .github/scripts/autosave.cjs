@@ -8,7 +8,7 @@
 // - a save that never got through (the page "crashed"): sent on the next visit, from this browser's copy;
 // - a copy kept by an older version of the CMS that was in step with the server isn't sent when a newer one loads
 //   (it draws the case a little differently); one with unsaved work still is;
-// - after 5 idle minutes the inactivity prompt still archives, but only work the server doesn't have.
+// - after 5 idle minutes unsaved work is saved quietly (no prompt, the case stays open), but only work the server doesn't have.
 // Fails on any page error.
 // Also checks that Save Case confirms in a toast, with no OK box to dismiss.
 // Usage: node .github/scripts/autosave.cjs   (from the repository root; needs `npm i playwright`)
@@ -97,13 +97,14 @@ const server = http.createServer((req, res) => {
     t0 = Date.now(); await page.evaluate(() => window.dispatchEvent(new Event('pagehide'))); await page.waitForTimeout(500);
     if (since(t0).length !== 1 || since(t0)[0].id !== 5) fail(`the page closing: ${JSON.stringify(since(t0))} (expected one save of case 5)`);
 
-    // after 5 idle minutes the prompt archives only unsaved work
-    t0 = Date.now(); await page.evaluate(() => autoArchiveOnNoResponse()); await page.waitForTimeout(400);
-    if (since(t0).length) fail('the inactivity archive sent a case the server already had');
+    // after 5 idle minutes only unsaved work is saved, and nothing pops up
+    t0 = Date.now(); await page.evaluate(() => saveWhenIdle()); await page.waitForTimeout(400);
+    if (since(t0).length) fail('the idle save sent a case the server already had');
     await page.waitForTimeout(2100);
     await type(' D'); await page.waitForTimeout(300);
-    t0 = Date.now(); await page.evaluate(() => autoArchiveOnNoResponse()); await page.waitForTimeout(500);
-    if (since(t0).length !== 1) fail(`the inactivity archive with unsaved work: ${since(t0).length} saves (expected 1)`);
+    t0 = Date.now(); await page.evaluate(() => saveWhenIdle()); await page.waitForTimeout(500);
+    if (since(t0).length !== 1) fail(`the idle save with unsaved work: ${since(t0).length} saves (expected 1)`);
+    if (await page.evaluate(() => !!document.getElementById('auto-archive-modal') || !document.getElementById('client-name-field').innerText.trim())) fail('being idle showed a prompt or closed the case');
 
     // a save that never got through ("crash"): sent on the next visit from this browser's copy
     await page.waitForTimeout(2100);

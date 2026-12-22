@@ -904,25 +904,6 @@
         </div>
     </div>
 
-    <!-- ===== INACTIVITY REMINDER / AUTO-ARCHIVE MODAL ===== -->
-    <div class="modal-overlay no-print" id="auto-archive-modal" style="z-index:2500;">
-        <div class="modal-box">
-            <h2 class="serif">⚠ Still There?</h2>
-            <div class="sub mono">Data Protection Safeguard</div>
-            <p style="font-size:12px; color:#475569; margin-bottom:14px; line-height:1.5;">
-                No activity has been detected on this case for 5 minutes. Let us know what you'd like to do — otherwise this case will be automatically archived to the Case Repository as a draft.
-            </p>
-            <p style="font-size:12px; color:#0f2148; font-weight:800; margin-bottom:16px;">
-                Auto-archiving in <span id="auto-archive-countdown" style="color:var(--classified-red); font-family:'IBM Plex Mono','Courier New',monospace; font-size:16px;">30</span> seconds if no response...
-            </p>
-            <div class="modal-btn-row" style="flex-direction:column;">
-                <button class="btn-primary" onclick="continueEditing()">Continue</button>
-                <button class="btn-ghost" onclick="archiveFromInactivityPrompt()">Archive Case (Save as Draft)</button>
-                <button class="btn-ghost" style="color:var(--classified-red);" onclick="startNewCaseFromInactivityPrompt()">Start a New Case</button>
-            </div>
-        </div>
-    </div>
-
     <!-- ===== MONITOR CASE MODAL (Admin > Monitoring > click a trainee) ===== -->
     <div class="modal-overlay no-print" id="monitor-case-modal" style="z-index:2950;">
         <div class="modal-box wide" style="max-height:80vh; display:flex; flex-direction:column;">
