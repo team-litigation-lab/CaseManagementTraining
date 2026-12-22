@@ -2530,7 +2530,7 @@
             const statusLabel = status === 'Suspended' ? 'Temporarily Revoked' : status;
             const fullName = u.full_name || u.fullName || ((u.first_name || '') + ' ' + (u.last_name || '')).trim();
             const created = u.created_at || u.createdAt;
-            const createdLabel = created ? new Date(created).toLocaleDateString() : '\u2014';
+            const createdLabel = seenAt(created) ? new Date(seenAt(created)).toLocaleDateString() : '\u2014';   // (a UTC server stamp: seenAt)
             const userType = u.user_type || u.userType;
 
             let actions = '';

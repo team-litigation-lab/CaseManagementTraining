@@ -6,6 +6,7 @@
 //   - My Dashboard: an automated review entry's time and the trainer's note's time;
 //   - Call Simulator → Results: when each call was saved;
 //   - Master Control → Monitoring: a trainee's latest saved case's "Last saved"; a case's previous versions' times;
+//   - Master Control → Registrations: the day each was registered;
 //   - Master Control → Monitoring → Server Logs: a log line's time.
 // And a new Case Note, Task or Finance row is dated MM/DD/YYYY (as the firm writes dates, and as Latest updates reads
 // them) on a UK-English browser too, not 21/12/2026.
@@ -47,7 +48,9 @@ const CASE = { id: 5, caseId: 'LSH-2026-MVA-000005', clientName: 'Tess Timezone'
             if (u.pathname === '/api/server-logs') return j({ success: true, logs: [{ id: 1, actorUsername: 'ci', actorBatch: 'B1', action: 'login', label: 'Logged in', details: {}, occurredAt: '2026-12-21 01:45:00' }] });
             if (u.pathname === '/api/drill-results') return j({ success: true, isAdmin: false, results: [{ id: 3, username: 'ci', full_name: 'CI Trainee', batch_id: 'B1', program: 'CM', mode: 'drill',
                 calls: 5, score: 80, find_pct: 100, auth_pct: 80, action_pct: 60, avg_seconds: 40, details: '[]', drill_set: 0, created_at: '2026-12-21 07:00:00' }] });
-            if (u.pathname === '/api/users' || u.pathname === '/api/heartbeat') return j([]);
+            // registered at 8 PM UTC on 21 December: the 22nd in Manila
+            if (u.pathname === '/api/users') return j([{ id: 4, first_name: 'Rea', last_name: 'Gistrant', user_type: 'Trainee', batch_id: 'B122126', username: 'rea', status: 'Pending', created_at: '2026-12-21 20:00:00', training_start_date: '2026-12-22' }]);
+            if (u.pathname === '/api/heartbeat') return j([]);
             return j({ success: true });
         });
         await page.addInitScript((s) => sessionStorage.setItem('LSH_SESSION_V1', JSON.stringify(s)), session);
@@ -82,6 +85,10 @@ const CASE = { id: 5, caseId: 'LSH-2026-MVA-000005', clientName: 'Tess Timezone'
     await admin.waitForTimeout(500);
     const versions = await admin.textContent('#case-versions-modal').catch(() => '');
     if (!/1:15:00\sPM/.test(versions)) fail(`See Previous Versions' time isn't 1:15 PM Manila (05:15 UTC): "${versions.replace(/\s+/g, ' ').slice(0, 200)}"`);
+    await admin.evaluate(() => showAdminDashTab('registrations'));
+    await admin.waitForSelector('#registrations-list .reg-row', { timeout: 5000 }).catch(() => fail('Registrations listed nobody'));
+    const reg = await admin.textContent('#registrations-list .reg-meta').catch(() => '');
+    if (!/Registered 12\/22\/2026/.test(reg)) fail(`a registration made at 8 PM UTC on 21 December isn't dated the 22nd in Manila: "${reg}"`);
     await admin.evaluate(() => { closeCaseVersions(); openServerLogs(); });
     await admin.waitForTimeout(500);
     const serverLogs = await admin.textContent('#server-logs-modal').catch(() => '');
