@@ -111,6 +111,17 @@ function around(text, q, n) {
     return (start ? '…' : '') + clip(text.slice(start), n - (start ? 1 : 0));
 }
 
+// The key a new case's first save is made under (see onRequestPost): its column and unique index are added on first use.
+const CLIENT_KEY = /^[A-Za-z0-9-]{8,64}$/;
+let clientKeyReady = false;   // once per Worker instance
+async function ensureClientKey(db) {
+    if (clientKeyReady) return;
+    try { await db.prepare(`ALTER TABLE case_repository ADD COLUMN client_key TEXT`).run(); }
+    catch (e) { if (!/duplicate column/i.test(String(e && e.message || e))) throw e; }
+    await db.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS idx_case_repository_client_key ON case_repository(owner_username, client_key)`).run();
+    clientKeyReady = true;
+}
+
 // A Case ID is permanent and comes from the firm's sequence, so one is given only to a case with a client's
 // name (an empty editor saved by mistake used to take one as "Unnamed Client", the editor's old fallback).
 const NO_CLIENT_NAME = 'Enter the client\'s name before saving the case.';
@@ -300,6 +311,16 @@ export async function onRequestPost({ request, env, waitUntil }) {
         const mine = await ownLibraryCase(db, session.username, libraryId);
         if (mine) id = mine.id;
     }
+    // A new case's first save is made once: the page sends a key it made for the new case (clientKey), and a Training
+    // Library file's case is keyed by the file; with a key, a second save of the same new case (Save Case pressed while an
+    // autosave was on its way, two tabs, a retry) saves over the first instead of making a second case (and Case ID).
+    // A unique index on (owner_username, client_key) settles two that arrive at once.
+    const clientKey = id ? null : libraryId ? 'library:' + libraryId : CLIENT_KEY.test(String(body.clientKey || '')) ? 'new:' + body.clientKey : null;
+    if (clientKey) {
+        await ensureClientKey(db);
+        const prior = await db.prepare(`SELECT id FROM case_repository WHERE owner_username = ? AND client_key = ?`).bind(session.username, clientKey).first();
+        if (prior) id = prior.id;
+    }
     const serializedContent = JSON.stringify(content || {});
     const contentBytes = new TextEncoder().encode(serializedContent).length;
 
@@ -316,8 +337,8 @@ export async function onRequestPost({ request, env, waitUntil }) {
     const discoveryCutoff = (content && content.discoveryCutoff) || null;
     const trialDate = (content && content.trialDate) || null;
 
-    if (id) {
-        // Update an existing case — owner or Admin only.
+    // Save over an existing case — owner or Admin only.
+    const saveTo = async (id) => {
         const existing = await db.prepare(`SELECT * FROM case_repository WHERE id = ?`).bind(id).first();
         if (!existing) return json({ success: false, error: 'Case not found.' }, 404);
         if (!isOwnerOrAdmin(session, existing.owner_username)) {
@@ -337,19 +358,23 @@ export async function onRequestPost({ request, env, waitUntil }) {
             isDraftFlag = 0;
         }
 
-        await db.prepare(
+        // A Case ID, once a case has one, is kept, and a final case never goes back to a draft: two saves at once (a new
+        // case's first save and an autosave of it, below) can't undo each other's finalizing.
+        const kept = await db.prepare(
             `UPDATE case_repository
              SET content = ?, client_name = ?, phase = ?, med_total = ?, content_bytes = ?,
-                 case_id = ?, is_draft = ?, updated_at = datetime('now'),
+                 case_id = COALESCE(case_id, ?), is_draft = MIN(COALESCE(is_draft, 1), ?), updated_at = datetime('now'),
                  date_of_loss = ?, sol_bar = ?, sol_litigation = ?, complaint_filed = ?,
                  discovery_cutoff = ?, trial_date = ?
-             WHERE id = ?`
+             WHERE id = ?
+             RETURNING case_id, is_draft`
         ).bind(
             serializedContent, clientName || '', phase || null, medTotal || null, contentBytes,
             caseId, isDraftFlag,
             dateOfLoss, solBar, solLitigation, complaintFiled, discoveryCutoff, trialDate,
             id
-        ).run();
+        ).first();
+        if (kept) { caseId = kept.case_id; isDraftFlag = kept.is_draft; }
 
         await snapshotVersion(db, {
             caseRepositoryId: id, caseId, clientName, phase, isDraft: isDraftFlag,
@@ -375,13 +400,14 @@ export async function onRequestPost({ request, env, waitUntil }) {
         });
 
         return json({ success: true, id: Number(id), caseId, isDraft: !!isDraftFlag });
-    }
+    };
+    if (id) return saveTo(id);
 
     // Create a new case — owned by the current session.
     let caseId = null;
     let isDraftFlag = 1;
-    if (!isDraft) {
-        if (!namedClient(clientName)) return json({ success: false, error: NO_CLIENT_NAME }, 400);
+    if (!isDraft && !namedClient(clientName)) return json({ success: false, error: NO_CLIENT_NAME }, 400);
+    if (!isDraft && !clientKey) {
         try {
             caseId = await nextCaseId(db, typeCode);
         } catch (e) {
@@ -404,14 +430,35 @@ export async function onRequestPost({ request, env, waitUntil }) {
             (case_id, client_name, phase, is_draft, owner_username, owner_batch_id,
              submitted_by, submitted_by_batch, submitted_at, content, med_total, content_bytes,
              created_at, updated_at, date_of_loss, sol_bar, sol_litigation, complaint_filed,
-             discovery_cutoff, trial_date)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), ?, ?, ?, datetime('now'), datetime('now'), ?, ?, ?, ?, ?, ?)
+             discovery_cutoff, trial_date${clientKey ? ', client_key' : ''})
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), ?, ?, ?, datetime('now'), datetime('now'), ?, ?, ?, ?, ?, ?${clientKey ? ', ?' : ''})
+         ${clientKey ? 'ON CONFLICT(owner_username, client_key) DO NOTHING' : ''}
          RETURNING id`
     ).bind(
         caseId, clientName || '', phase || null, isDraftFlag, session.username, session.batchId || null,
         submitterName, session.batchId || null, serializedContent, medTotal || null, contentBytes,
-        dateOfLoss, solBar, solLitigation, complaintFiled, discoveryCutoff, trialDate
+        dateOfLoss, solBar, solLitigation, complaintFiled, discoveryCutoff, trialDate, ...(clientKey ? [clientKey] : [])
     ).first();
+    if (!result) {
+        // The same new case's other save got there first (between the look-up above and here): this one saves over it.
+        const first = await db.prepare(`SELECT id FROM case_repository WHERE owner_username = ? AND client_key = ?`).bind(session.username, clientKey).first();
+        if (!first) return json({ success: false, error: 'Could not save the case. Please try again.' }, 500);
+        return saveTo(first.id);
+    }
+    // A keyed case gets its Case ID once its row is in (only the save that made the row gets here), so a second save of
+    // the same new case never takes a Case ID of its own. If the ID can't be had, the case is kept as a draft: Save Case
+    // again finalizes it (same key, same case).
+    if (!isDraft && clientKey) {
+        try {
+            const minted = await nextCaseId(db, typeCode);
+            const kept = await db.prepare(`UPDATE case_repository SET case_id = COALESCE(case_id, ?), is_draft = 0 WHERE id = ? RETURNING case_id`).bind(minted, result.id).first();
+            caseId = kept ? kept.case_id : minted;
+            isDraftFlag = 0;
+        } catch (e) {
+            console.error('nextCaseId failed', e);
+            return json({ success: false, error: 'The case was kept as a draft, but it couldn\'t get its Case ID. Press Save Case again.' }, 500);
+        }
+    }
 
     await snapshotVersion(db, {
         caseRepositoryId: result.id, caseId, clientName, phase, isDraft: isDraftFlag,

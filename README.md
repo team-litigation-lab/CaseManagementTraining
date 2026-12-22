@@ -508,6 +508,8 @@ Both sit under the case's top bar, above the tabs, so they're seen on every tab 
 
 **A case needs its client's name.** Save Case and Archive Case on an editor with Client's Name blank save nothing: the toast says to enter the client's name and the cursor goes to it. The server refuses to give a Case ID to a case with no client's name too (`functions/api/case-repository.js`), so a mis-click can't use up a Case ID on an "Unnamed Client" case; autosave still keeps nameless work as a draft with no Case ID (tested in `.github/scripts/client-name-required.cjs`).
 
+**A new case is made once.** Until a new case has its id, every save of it (Save Case, Archive, autosave) carries a key the editor made for it (`clientKey`; a Training Library file's case is keyed by the file). Two saves of the same new case at once (Save Case pressed while an autosave was on its way, two tabs, a retry) make one case with one Case ID: the server keeps a unique index on the owner and the key (`client_key`, added on first use) and the second save saves over the first. A saved case's Case ID is never dropped, and a final case never goes back to a draft, by a save that crossed with it (tested in `.github/scripts/first-save-once.mjs`).
+
 **Passenger Records** (bottom of Profile) are retired: passengers go in **Parties Involved** (+ Passenger). The block shows only when an older case has passenger rows, with a note pointing to Parties Involved. Its container stays in the page because saved fields are restored by position.
 
 **Location of Incident**: in the case's top bar, next to Date of Loss and SOL.

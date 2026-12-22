@@ -42,6 +42,8 @@ jobs:
         run: node .github/scripts/library-photos.mjs
       - name: An aging sign-in is renewed while in use, never cut off mid-work
         run: node .github/scripts/session-renew.mjs
+      - name: A new case's first save is made once (two saves of one new case at once make one case and one Case ID; the real case API on SQLite)
+        run: node .github/scripts/first-save-once.mjs
       - name: The course reads trainees' John Doe cases to grade them (/api/course-cases; system ticket only, read-only)
         run: node .github/scripts/course-cases.cjs
       - name: Build the Pages Functions without deploying
