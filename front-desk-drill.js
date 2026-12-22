@@ -1011,21 +1011,23 @@ The call has just been answered. When the receptionist greets you, say why you'r
     const cleanLine = (t) => unquote(String(t || '').replace(/\[END_CALL\]/gi, ' ').replace(/\*[^*]*\*/g, ' ').replace(/^\s*(caller|client|me)\s*:\s*/i, '').replace(/\s+/g, ' '));
 
     // One request to /api/call-ai. retry: worth trying again (busy line, network). module: a line's call counts under its line (call-packs.js aiModule).
-    async function askAI(purpose, system, messages, json, module) {
+    // grade (a line call's debrief): what the server grades the call from (functions/_call-grades.js); the answer's gradeId
+    // is what the call is saved with, so its score is the server's.
+    async function askAI(purpose, system, messages, json, module, grade) {
         try {
             const res = await fetch('/api/call-ai', {
                 method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
-                body: JSON.stringify({ purpose, system, messages, json: !!json, module: module || '' })
+                body: JSON.stringify(Object.assign({ purpose, system, messages, json: !!json, module: module || '' }, grade ? { grade } : {}))
             });
             const data = await res.json().catch(() => ({}));
-            if (res.ok && data && data.success && data.text) return { ok: true, text: String(data.text) };
+            if (res.ok && data && data.success && data.text) return { ok: true, text: String(data.text), gradeId: data.gradeId || null };
             return { ok: false, retry: res.status === 429 || res.status >= 500, error: (data && data.error) || `Error ${res.status}.` };
         } catch (e) { return { ok: false, retry: true, error: 'Connection problem.' }; }
     }
     // A busy line is retried 3 times (1.5 s, 3 s, 6 s). stale() → the call moved on; stop quietly.
-    async function askWithRetry(purpose, system, messages, json, stale, onWait, module) {
+    async function askWithRetry(purpose, system, messages, json, stale, onWait, module, grade) {
         for (let attempt = 0; ; attempt++) {
-            const r = await askAI(purpose, system, messages, json, module);
+            const r = await askAI(purpose, system, messages, json, module, grade);
             if (stale()) return null;
             if (r.ok || !r.retry || attempt >= 3) return r;
             if (onWait) onWait(attempt + 1);
@@ -1668,7 +1670,7 @@ Reply with exactly this JSON:
     function paintSaved() {
         const el = $id('fdd-pc-saved'), l = P; if (!el || !l) return;
         el.style.color = l.saved === 'failed' ? '#b91c1c' : '#047857';
-        el.textContent = l.saved === 'saving' ? 'Saving…' : l.saved === 'saved' ? '✓ Saved to your results (your trainer sees them too).' + (l.pack ? countedText(l) : '') : l.saved === 'failed' ? 'Couldn\'t save this result. Check your connection.' : '';
+        el.textContent = l.saved === 'saving' ? 'Saving…' : l.saved === 'saved' ? '✓ Saved to your results (your trainer sees them too).' + (l.pack ? countedText(l) : '') : l.saved === 'failed' ? (l.saveError || 'Couldn\'t save this result. Check your connection.') : '';
     }
 
     function rubricHTML(r) {
@@ -1873,11 +1875,13 @@ Reply with exactly this JSON:
         top();
         let tx = packTranscript(my); if (tx.length > 14000) tx = '…' + tx.slice(-14000);
         const prompt = K.gradePrompt(c, { transcript: tx, secs: my.secs, spoken: my.spoken, note: written.length >= 30 ? my.note : '', picked: c.doc ? { id: my.selected } : null });
-        const r = await askWithRetry('review', K.GRADE_SYSTEM, [{ role: 'user', text: prompt }], true, () => P !== my, null, K.aiModule(c));
+        const grade = { call: c.id, transcript: tx, secs: my.secs, spoken: my.spoken, note: written.length >= 30 ? my.note : '', picked: c.doc ? my.selected || null : null, graded: !!my.graded };
+        const r = await askWithRetry('review', K.GRADE_SYSTEM, [{ role: 'user', text: prompt }], true, () => P !== my, null, K.aiModule(c), grade);
         if (!r) return;
         my.reviewing = false;
         const g = r.ok ? K.parseGrade(r.text, c) : null;
         if (!g) { my.reviewError = r.ok ? 'The debrief came back unreadable.' : r.error; paint(); return; }
+        g.gradeId = r.gradeId;
         my.review = g; paint(); top();
         savePack(my);
     }
@@ -1893,11 +1897,12 @@ Reply with exactly this JSON:
         try {
             const res = await fetch('/api/drill-results', {
                 method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
-                body: JSON.stringify({ mode: l.graded ? 'graded' : 'line', program: c.program, calls: 1, details: [detail], score: g.score,
+                body: JSON.stringify({ mode: l.graded ? 'graded' : 'line', program: c.program, calls: 1, details: [detail], score: g.score, gradeId: g.gradeId || null,
                     findPct: file && file.ok ? 100 : 0, authPct: 0, actionPct: 0, avgSeconds: l.secs })
             });
             const data = await res.json().catch(() => ({}));
             l.saved = data && data.success ? 'saved' : 'failed';
+            l.saveError = data && !data.success && data.error || '';   // (a graded call the server wouldn't take says why)
             l.course = data && data.course || null;   // a graded call: where it counted (functions/api/drill-results.js)
         } catch (e) { l.saved = 'failed'; }
         paintSaved(); loadHistory();

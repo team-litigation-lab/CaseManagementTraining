@@ -1,5 +1,6 @@
 import { json, requireSession, buildFullName } from '../_utils.js';
 import { gatewayOn, portalPost } from '../_ai.js';
+import { applyGrade, savedAs, checkDocket } from '../_call-grades.js';
 
 // Call Simulator results (front-desk-drill.js in the CMS). One row per completed
 // drill (mode 'drill') or Core callers practice call (mode 'practice'): which
@@ -19,6 +20,10 @@ import { gatewayOn, portalPost } from '../_ai.js';
 // Admin scores it too: POST { action: 'trainer-scorecard', id, rows: [{ score 0-5, feedback }] } saves the trainer's
 // scorecard with the call ({ trainer: { rows, average, pct, by, at } }), shown beside the automated one. The call's
 // own score stays the automated one.
+//
+// A graded call's score is the server's, not the browser's (functions/_call-grades.js): a line's call is saved only with the
+// gradeId /api/call-ai gave its debrief, and its score and debrief come from that grade; the Docketing check's score is
+// worked out here from its rows. A trainer's own test calls are taken as sent.
 //
 // The table is created on first use (CREATE TABLE IF NOT EXISTS is a cheap
 // no-op after that), and the mode column is added to a table made before it
@@ -90,18 +95,37 @@ export async function onRequestPost({ request, env }) {
     if (body && body.action === 'trainer-scorecard') return trainerScorecard(env, session, body);
     // A whole drill fits: every call in the pool (61 today), each live call with its transcript (up to 4,000
     // characters, front-desk-drill.js), well inside D1's 2 MB row.
+    const mode = MODES.includes(body.mode) ? body.mode : 'drill';
+    const list = Array.isArray(body.details) ? body.details.slice(0, 100) : [];
+    // A graded call: its score from the server's grade (a line's call) or from its own rows (the Docketing check)
+    let claim = null;
+    if (mode === 'graded' && session.userType !== 'Admin') {
+        const d = list[0] && typeof list[0] === 'object' ? list[0] : null;
+        if (!d || !d.pack) return json({ success: false, error: 'Only a Call Simulator line\'s call or the Docketing check can be saved as graded.' }, 400);
+        const v = d.docket ? checkDocket(body, d) : await applyGrade(env.DB, session, body, d);
+        if (v.error) return json({ success: false, error: v.error }, v.status);
+        if (v.repeat) return json({ success: true, repeat: true });   // that debrief is saved already
+        claim = v.claim || null;
+        list.length = 1;
+    }
     const calls = Math.max(1, Math.min(100, parseInt(body.calls, 10) || 0));
-    const details = JSON.stringify(Array.isArray(body.details) ? body.details.slice(0, 100) : []);
+    const details = JSON.stringify(list);
     if (details.length > 600000) return json({ success: false, error: 'Result too large.' }, 413);
     await ensureTable(env.DB);
     const userRow = await env.DB.prepare(`SELECT first_name, mi, last_name, suffix FROM users WHERE username = ?`).bind(session.username).first();
-    const mode = MODES.includes(body.mode) ? body.mode : 'drill';
-    await env.DB.prepare(
-        `INSERT INTO front_desk_drills (username, full_name, batch_id, program, mode, calls, score, find_pct, auth_pct, action_pct, avg_seconds, details)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-    ).bind(session.username, buildFullName(userRow) || session.fullName || session.username, session.batchId || null,
-        String(body.program || '').slice(0, 20) || null, mode, calls, pct(body.score), pct(body.findPct), pct(body.authPct), pct(body.actionPct),
-        Math.max(0, Math.min(3600, parseInt(body.avgSeconds, 10) || 0)), details).run();
+    let row;
+    try {
+        row = await env.DB.prepare(
+            `INSERT INTO front_desk_drills (username, full_name, batch_id, program, mode, calls, score, find_pct, auth_pct, action_pct, avg_seconds, details)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`
+        ).bind(session.username, buildFullName(userRow) || session.fullName || session.username, session.batchId || null,
+            String(body.program || '').slice(0, 20) || null, mode, calls, pct(body.score), pct(body.findPct), pct(body.authPct), pct(body.actionPct),
+            Math.max(0, Math.min(3600, parseInt(body.avgSeconds, 10) || 0)), details).first();
+    } catch (e) {
+        if (claim) await savedAs(env.DB, claim, null);   // not saved: the debrief can be saved again
+        throw e;
+    }
+    if (claim) await savedAs(env.DB, claim, row && row.id);
     const course = mode === 'graded' ? await sendGraded(env, session, userRow, body) : null;
     return json(course ? { success: true, course } : { success: true });
 }

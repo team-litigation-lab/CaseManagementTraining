@@ -1,5 +1,6 @@
 import { json, requireSession } from '../_utils.js';
 import { callAI, aiStatus } from '../_ai.js';
+import { gradeRequest, keepGrade } from '../_call-grades.js';
 
 // The Front Desk practice calls (front-desk-drill.js): the caller's next line when
 // the call runs on the standard voice, and the review after the call. Signed-in CMS
@@ -9,6 +10,9 @@ import { callAI, aiStatus } from '../_ai.js';
 // POST { purpose: 'caller' | 'review', system, messages: [{ role: 'user'|'model', text }], json, module }
 //   → { success, text } (429 when the keys are busy: the page retries)
 //   module: where a Call Simulator line's call counts in the Portal's shared AI budget (functions/_ai.js)
+//   grade: { call, transcript, secs, spoken, note, picked, graded } (a Call Simulator line's debrief): the grading request
+//   is built here from the call (functions/_call-grades.js), not taken from system/messages, and the answer carries the
+//   gradeId the call is saved with (/api/drill-results): the score is the server's.
 // GET (Admins): which routes are set up and whether any key is resting.
 //
 // Each user gets CALL_AI_LIMIT requests per 10 minutes (default 150; one practice
@@ -50,20 +54,25 @@ export async function onRequestPost({ request, env }) {
     if (!auth.ok) return auth.response;
     let body;
     try { body = await request.json(); } catch (e) { return json({ success: false, error: 'Invalid request body.' }, 400); }
-    const purpose = body && body.purpose === 'review' ? 'review' : 'caller';
+    const grade = body && body.grade && typeof body.grade === 'object' ? gradeRequest(body.grade) : null;
+    if (body && body.grade && !grade) return json({ success: false, error: 'Unknown call.' }, 400);
+    const purpose = grade || (body && body.purpose === 'review') ? 'review' : 'caller';
     const messages = (Array.isArray(body && body.messages) ? body.messages : []).slice(-MAX_MESSAGES)
         .map(m => ({ role: m && m.role === 'model' ? 'model' : 'user', text: String((m && m.text) || '') }));
-    if (!messages.length) return json({ success: false, error: 'messages is required.' }, 400);
+    if (!grade && !messages.length) return json({ success: false, error: 'messages is required.' }, 400);
     const system = String((body && body.system) || '');
-    if (system.length + messages.reduce((a, m) => a + m.text.length, 0) > MAX_CHARS) return json({ success: false, error: 'Request is too long.' }, 413);
+    if (!grade && system.length + messages.reduce((a, m) => a + m.text.length, 0) > MAX_CHARS) return json({ success: false, error: 'Request is too long.' }, 413);
     if (await overLimit(env, auth.session.username)) {
         return json({ success: false, error: 'You\'re making calls very fast. Wait a minute and try again.' }, 429);
     }
-    const r = await callAI(env, {
-        system, messages, feature: purpose, user: auth.session.username, module: String((body && body.module) || ''),
-        json: purpose === 'review' && !!body.json,
-        maxTokens: purpose === 'review' ? 2000 : 260
-    });
+    const r = await callAI(env, grade
+        ? { system: grade.system, messages: grade.messages, feature: 'review', user: auth.session.username, module: grade.module, json: true, maxTokens: 2000 }
+        : {
+            system, messages, feature: purpose, user: auth.session.username, module: String((body && body.module) || ''),
+            json: purpose === 'review' && !!body.json,
+            maxTokens: purpose === 'review' ? 2000 : 260
+        });
+    if (r.ok && grade) return json({ success: true, text: r.text, gradeId: await keepGrade(env.DB, auth.session.username, grade, r.text).catch(e => { console.error('call-ai: keeping the grade failed', e); return null; }) });
     if (r.ok) return json({ success: true, text: r.text });
     const status = r.status === 429 ? 429 : r.status === 500 ? 500 : 502;
     return json({ success: false, error: r.status === 429 ? 'The line is busy (all keys are at their limit). Try again in a minute.' : r.error }, status);

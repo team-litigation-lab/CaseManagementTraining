@@ -126,7 +126,7 @@ const mock = require(path.join(ROOT, 'mock-cases.js'));
             if (b.purpose === 'review') {
                 reviews.push(b);
                 const card = K.scorecardOf(K.find('ft_cal_depo')).metrics, scored = /THE FIRM'S SCORECARD/.test(b.messages[0].text);
-                return j({ success: true, text: JSON.stringify({ score: scored ? 50 : 82, verdict: 'Solid call.', goals: [{ goal: 'First goal', met: true, note: 'Did it.' }, { goal: 'Second goal', met: false, note: 'Not yet.' }],
+                return j({ success: true, gradeId: reviews.length, text: JSON.stringify({ score: scored ? 50 : 82, verdict: 'Solid call.', goals: [{ goal: 'First goal', met: true, note: 'Did it.' }, { goal: 'Second goal', met: false, note: 'Not yet.' }],
                     metrics: scored ? card.map((m, i) => ({ metric: m.name, rating: [5, 4, 4, 3, 4, 5, 4][i], feedback: 'Feedback on ' + m.name + '.' })) : undefined,
                     strengths: ['Calm'], improve: ['Read the number back'], betterLine: 'Let me read that back to you.' }) });
             }
@@ -261,6 +261,9 @@ const mock = require(path.join(ROOT, 'mock-cases.js'));
     await page.waitForTimeout(300);
     const s2 = saved[saved.length - 1], d2 = s2 && s2.details[0];
     if (!s2 || s2.mode !== 'graded' || s2.program !== 'EA' || d2.mode !== 'graded' || d2.course.program !== 'EA' || reviews[reviews.length - 1].module !== 'ea-pa') fail(`the graded call wasn't saved as graded under EA: ${JSON.stringify(s2 && { mode: s2.mode, program: s2.program })}`);
+    // the server grades it (functions/_call-grades.js): the review names the call and carries what it's graded from, and the call is saved with its gradeId
+    const gr2 = reviews[reviews.length - 1].grade || {};
+    if (gr2.call !== d2.id || !gr2.graded || !/TRAINEE:/.test(gr2.transcript || '') || !/BLUF: Okafor/.test(gr2.note || '') || s2.gradeId !== reviews.length) fail(`the graded call wasn't sent to be graded on the server, or saved without its gradeId: ${JSON.stringify({ grade: gr2, gradeId: s2.gradeId })}`);
     if (!/Elias Thorne/.test(await page.textContent('.fdd-b'))) fail('the graded debrief doesn\'t say who it was');
     if (await page.$('.fdd-sc') || d2.scorecard) fail('a call off the Calendar Management line shows a scorecard');
     if (!/counts toward your EA \/ PA course \(Executive Calls\): your best there is 82%/.test(await page.textContent('#fdd-pc-saved'))) fail(`the graded debrief doesn't say where the call counted: "${await page.textContent('#fdd-pc-saved')}"`);
