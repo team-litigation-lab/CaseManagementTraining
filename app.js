@@ -1609,11 +1609,14 @@
         // One save from the case's keys at a time: a double-click on 💾 Save Case (or 🗄 Archive) sent two saves of a
         // new case before the first came back, and the server made two cases of it, each with its own Case ID. A press
         // while a save is on its way gets that save instead of starting another.
+        // (A save that never answers holds the keys for 30 seconds at most, so a stalled connection can't leave them dead.)
         let _caseKeySave = null;
         function oneCaseSave(run) {
             if (_caseKeySave) return _caseKeySave;
-            const p = Promise.resolve(run()).finally(() => { if (_caseKeySave === p) _caseKeySave = null; });
+            const free = () => { if (_caseKeySave === p) _caseKeySave = null; };
+            const p = Promise.resolve(run()).finally(free);
             _caseKeySave = p;
+            setTimeout(free, 30000);
             return p;
         }
         function paintSaveKey() {
