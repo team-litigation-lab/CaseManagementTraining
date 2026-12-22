@@ -1020,8 +1020,13 @@
     window.fcUnlink = function () { Object.assign(S.panel.form, { caseRef: '', caseLabel: '', repoId: null }); formChanged(true); };
     window.fcSave = async function (force) {
         const f = S.panel && S.panel.form; if (!f) return;
+        if (f.saving) return;   // one save at a time: a double-click on Add to calendar booked the event twice (or ran into itself as a conflict)
         ['title', 'location', 'notes'].forEach(k => { const el = $id('fcf-' + k); if (el) f[k] = el.value; });
         if (!f.title.trim()) { toast('Give the event a title.', 'error'); const t = $id('fcf-title'); if (t) t.focus(); return; }
+        f.saving = true;
+        try { await saveForm(f, force); } finally { f.saving = false; }
+    };
+    async function saveForm(f, force) {
         const event = { calendar: f.calendar, invite: f.invite, title: f.title, type: f.type, date: f.date, start: f.start, end: f.end, allDay: f.allDay,
             location: f.location, caseRef: f.caseRef, caseLabel: f.caseLabel, notes: f.notes, shared: f.shared, replaces: f.replaces || '' };
         if (f.templateId || f.asTemplate) {   // Admins: the attorney's weekly schedule (every week, for everyone)
@@ -1051,7 +1056,7 @@
             await load(true);
             const fresh = findEvent(data.event.id); if (fresh) { S.panel = { kind: 'detail', ev: fresh }; render(); }
         } catch (e) { toast('Could not reach the server. Try again.', 'error'); }
-    };
+    }
     window.fcDelete = async function (id) {
         if (!confirm('Delete this event from the calendar?')) return;
         try {

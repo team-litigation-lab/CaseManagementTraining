@@ -166,6 +166,14 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/data-loss.cjs
+      - name: One save per press (a double-click on Save Case, Archive, Add time or Add to calendar saves once)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/double-submit.cjs
+      - name: Dates and times (server times on the reader's clock in Manila; new Notes, Tasks and Finance rows dated MM/DD/YYYY on any browser)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/server-times.cjs
       - name: Known gaps (no Lock / Unlock, no Clear old data, Trainer Notes for trainees, saved Reception Simulator calls)
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
