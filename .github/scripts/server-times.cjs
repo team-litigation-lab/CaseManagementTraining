@@ -7,6 +7,8 @@
 //   - Call Simulator → Results: when each call was saved;
 //   - Master Control → Monitoring: a trainee's latest saved case's "Last saved"; a case's previous versions' times;
 //   - Master Control → Monitoring → Server Logs: a log line's time.
+// And a new Case Note, Task or Finance row is dated MM/DD/YYYY (as the firm writes dates, and as Latest updates reads
+// them) on a UK-English browser too, not 21/12/2026.
 // Usage: node .github/scripts/server-times.cjs   (from the repository root; needs `npm i playwright`)
 const { chromium } = require('playwright');
 const http = require('http'); const fs = require('fs'); const path = require('path');
@@ -26,8 +28,8 @@ const CASE = { id: 5, caseId: 'LSH-2026-MVA-000005', clientName: 'Tess Timezone'
     await new Promise(r => server.listen(0, r));
     const base = `http://localhost:${server.address().port}/`;
     const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
-    async function open(session) {
-        const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, timezoneId: 'Asia/Manila', locale: 'en-US' });
+    async function open(session, locale) {
+        const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, timezoneId: 'Asia/Manila', locale: locale || 'en-US' });
         page.on('pageerror', e => fail(`page error: ${e.message}`));
         page.on('dialog', d => d.accept());
         await page.route('**/api/**', async route => {
@@ -85,7 +87,18 @@ const CASE = { id: 5, caseId: 'LSH-2026-MVA-000005', clientName: 'Tess Timezone'
     const serverLogs = await admin.textContent('#server-logs-modal').catch(() => '');
     if (!/9:45:00\sAM/.test(serverLogs)) fail(`Server Logs' time isn't 9:45 AM Manila (01:45 UTC): "${serverLogs.replace(/\s+/g, ' ').slice(0, 200)}"`);
 
+    // A new Case Note or Task is dated as the firm writes dates (MM/DD/YYYY), even on a UK-English browser (it was 21/12/2026,
+    // which Latest updates reads as month 21: a note from 25 November counted as newer than one from 21 December)
+    const uk = await open({ username: 'ci', fullName: 'CI Trainee', batchId: 'B1', userType: 'Trainee' }, 'en-GB');
+    const stamped = await uk.evaluate(() => { addRow('note-body'); addRow('task-body'); addRow('fin-body');
+        return ['note-body', 'task-body', 'fin-body'].map(id => document.getElementById(id).lastElementChild.querySelector('[contenteditable]').textContent); });
+    const want = await uk.evaluate(() => { const d = new Date(); return `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}/${d.getFullYear()}`; });
+    if (stamped.some(t => t !== want)) fail(`new Notes, Tasks and Finance rows on a UK-English browser aren't dated ${want} (MM/DD/YYYY): ${JSON.stringify(stamped)}`);
+    const repo = await import(require('url').pathToFileURL(path.join(ROOT, 'functions/api/case-repository.js')).href);
+    const notes = repo.parseCaseNotes(`<tr><td>11/25/2026</td><td></td><td>older</td></tr><tr><td>${want}</td><td></td><td>newer</td></tr>`);
+    if (notes.length !== 2 || !(notes[1].day > notes[0].day)) fail(`Latest updates doesn't read a new note's date as newer: ${JSON.stringify(notes)}`);
+
     await browser.close(); server.close();
     if (failures.length) { console.error('FAILED:\n - ' + failures.join('\n - ')); process.exit(1); }
-    console.log('Server times are shown on the reader\'s clock: My Dashboard, Call Simulator results, Monitoring, versions and Server Logs.');
+    console.log('Server times are shown on the reader\'s clock (My Dashboard, Call Simulator results, Monitoring, versions, Server Logs); new rows are dated MM/DD/YYYY.');
 })().catch(e => { console.error(e); process.exit(1); });

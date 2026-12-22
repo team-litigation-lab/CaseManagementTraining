@@ -313,7 +313,10 @@
         window.litDocCell = litDocCell;
         function addRow(id) {
             const tr = document.createElement('tr');
-            const today = new Date().toLocaleDateString();
+            // Today as the firm writes dates (MM/DD/YYYY), whatever the browser's language: toLocaleDateString() stamped
+            // 21/12/2026 on a UK or Australian browser, and Latest updates (which reads a note's date as MM/DD) then took
+            // a note from 25 November for newer than one from 21 December.
+            const now = new Date(), today = `${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')}/${now.getFullYear()}`;
             if (id === 'lit-body') {
                 tr.innerHTML = `<td><select class="prof-input text-xs">${LIT_TYPES.map(t => `<option>${t}</option>`).join('')}</select></td><td><div contenteditable="true" class="text-xs" data-ph="Enter party"></div></td><td><div contenteditable="true" class="text-xs" data-ph="MM/DD/YYYY" data-fmt="date"></div></td><td><select class="prof-input text-xs"><option>Pending</option><option>Responded</option><option>Completed</option></select></td>${litDocCell()}<td><button onclick="this.parentElement.parentElement.remove()" class="text-red-500 font-bold">×</button></td>`;
             } else if (id === 'fin-body') {
