@@ -1071,7 +1071,7 @@
     };
     window.fcOpenCase = function (id) {
         const e = findEvent(id); if (!e) return;
-        if (/^MC-\d{2}$/.test(e.caseRef || '') && typeof window.openMockCase === 'function') { S.panel = null; window.openMockCase(e.caseRef); return; }
+        if (/^MC-\d{2,}$/.test(e.caseRef || '') && typeof window.openMockCase === 'function') { S.panel = null; window.openMockCase(e.caseRef); return; }
         let repoId = e.repoId;
         if (!repoId && e.caseRef && typeof _repoCache !== 'undefined' && Array.isArray(_repoCache)) { const hit = _repoCache.find(r => r.caseId === e.caseRef); if (hit) repoId = hit.id; }
         if (repoId && typeof loadCase === 'function') { S.panel = null; loadCase(repoId); return; }

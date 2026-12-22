@@ -35,7 +35,7 @@ const FACTS = ['name', 'phone', 'email', 'dob', 'address', 'emergencyName', 'eme
 
 function mockIdOf(value) {
     const id = String(value || '').trim().toUpperCase();
-    return /^MC-\d{2,3}$/.test(id) && (mock.MOCK_CASES || []).some(c => c.id === id) ? id : null;
+    return /^MC-\d{2,}$/.test(id) && (mock.MOCK_CASES || []).some(c => c.id === id) ? id : null;
 }
 function cleanFacts(f) {
     const out = {};

@@ -87,7 +87,7 @@ function arrayBufferToBase64(buffer) {
     return btoa(binary);
 }
 
-async function storeAiReview(db, caseRepositoryId, trainingDay, review) {
+export async function storeAiReview(db, caseRepositoryId, trainingDay, review) {
     try {
         await db.prepare(
             `UPDATE case_reviews SET ai_review = ?, ai_review_status = ?, ai_reviewed_at = datetime('now')

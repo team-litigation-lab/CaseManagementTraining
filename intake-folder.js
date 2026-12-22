@@ -39,7 +39,7 @@
         let res, data = {};
         try { res = await fetch(url, Object.assign({ credentials: 'include' }, opts || {})); } catch (e) { throw new Error('Network error. Check your connection and try again.'); }
         try { data = await res.json(); } catch (e) { data = {}; }
-        if (!res.ok || data.success === false) throw new Error(data.error || `Request failed (${res.status}).`);
+        if (!res.ok || data.success === false) throw Object.assign(new Error(data.error || `Request failed (${res.status}).`), { data });
         return data;
     }
     const post = (body) => api(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -370,8 +370,9 @@
             else if (rv && rv.reason) toast(rv.reason, r.file.aiStatus === 'not-configured' ? 'info' : 'error');
             if (r.file.aiStatus === 'not-configured') F.reviewConfigured = false;
         } catch (e) {
-            const g = (F.files || []).find(x => x.id === id); if (g) g.aiStatus = 'failed';
-            toast(`The review didn't run: ${e.message}`, 'error');
+            // today's reviews used up (functions/_ai-quota.js): the file is as it was, and the message says when they're back
+            if (e.data && e.data.code === 'DAILY_LIMIT' && e.data.file) { upsert(e.data.file); toast(e.message, 'info'); }
+            else { const g = (F.files || []).find(x => x.id === id); if (g) g.aiStatus = 'failed'; toast(`The review didn't run: ${e.message}`, 'error'); }
         }
         F.reviewing.delete(id);
         if (editing && editing.id === id) { editing.file = (F.files || []).find(x => x.id === id) || editing.file; paintBar(); }

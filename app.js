@@ -164,6 +164,19 @@
         // Discard, opening a case). A save still on its way when that happens belongs to the case it was sent for:
         // its answer doesn't attach that case's id to whatever the editor holds now.
         let _editorGen = 0;
+        // The key a new case's first save is made under (/api/case-repository clientKey): every save of the case in the
+        // editor before it has its id (Save Case while an autosave is on its way, a retry) carries the same key, so the
+        // server makes one case of them, not two. A new key for each new case in the editor; the key is spent once a
+        // save comes back with the case's id.
+        let _newCaseKey = null, _newCaseKeyGen = -1;
+        function newCaseKey() {
+            if (!_newCaseKey || _newCaseKeyGen !== _editorGen) {
+                _newCaseKey = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+                _newCaseKeyGen = _editorGen;
+            }
+            return _newCaseKey;
+        }
+        const spendNewCaseKey = (key) => { if (key && key === _newCaseKey) _newCaseKey = null; };
         let currentCaseIsDraft = false; // true = loaded/created case has NO permanent Case ID yet
         let currentCaseCanEdit = true; // false when viewing a foreign case read-only (not owner/admin)
         let _emptyCaptureAreaTemplate = null; // pristine clone of #capture-area, captured once at load, used to render read-only previews of OTHER users' cases without touching the live editor
@@ -1539,6 +1552,7 @@
             const phase = document.getElementById('display-phase').innerText;
             const medTotal = document.getElementById('med-total') ? document.getElementById('med-total').innerText : '';
             const gen = _editorGen, sig = caseSig();   // what's being sent (typing during the save is still unsaved)
+            const clientKey = currentCaseId === null ? newCaseKey() : undefined;
             try {
                 const res = await fetch('/api/case-repository', {
                     method: 'POST',
@@ -1546,10 +1560,11 @@
                     credentials: 'include',
                     body: JSON.stringify({
                         id: currentCaseId, content, clientName, phase, medTotal,
-                        isDraft: false, finalize: true, typeCode: currentTypeCode()
+                        isDraft: false, finalize: true, typeCode: currentTypeCode(), clientKey
                     })
                 });
                 const data = await res.json();
+                if (data && data.success) spendNewCaseKey(clientKey);
                 if (!data || !data.success) {
                     if (quiet) return { ok: false, error: (data && data.error) || 'Unknown error.' };
                     showToast('Could not save: ' + ((data && data.error) || 'Unknown error.'), 'error', 6000); return;
@@ -1597,14 +1612,17 @@
             const medTotal = document.getElementById('med-total') ? document.getElementById('med-total').innerText : '';
             const targetId = (currentCaseId !== null && currentCaseIsDraft) ? currentCaseId : null;
             const gen = _editorGen, sig = caseSig();
+            // (a new case's key only: archiving a saved final case makes a separate new draft, keyed by nothing)
+            const clientKey = currentCaseId === null ? newCaseKey() : undefined;
             try {
                 const res = await fetch('/api/case-repository', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     credentials: 'include',
-                    body: JSON.stringify({ id: targetId, content, clientName, phase, medTotal, isDraft: true })
+                    body: JSON.stringify({ id: targetId, content, clientName, phase, medTotal, isDraft: true, clientKey })
                 });
                 const data = await res.json();
+                if (data && data.success) spendNewCaseKey(clientKey);
                 if (!data || !data.success) { showToast('Could not archive: ' + ((data && data.error) || 'Unknown error.'), 'error', 6000); return; }
                 if (gen !== _editorGen) { refreshRepoCache(); showToast(`${clientName} was archived as a draft.`, 'success'); return; }   // the editor moved on meanwhile
                 currentCaseId = data.id;
@@ -1716,9 +1734,10 @@
                 return false;
             }
             try {
+                const clientKey = currentCaseId === null ? newCaseKey() : undefined;
                 const body = JSON.stringify(currentCaseId !== null
                     ? { id: currentCaseId, content, clientName, phase, medTotal }
-                    : { content, clientName, phase, medTotal, isDraft: true });
+                    : { content, clientName, phase, medTotal, isDraft: true, clientKey });
                 const res = await fetch('/api/case-repository', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -1728,6 +1747,7 @@
                 });
                 const data = await res.json();
                 if (!data || !data.success) return false;
+                spendNewCaseKey(clientKey);
                 if (gen !== _editorGen) { refreshRepoCache(); return true; }   // saved; the editor holds another case now
                 currentCaseId = data.id;
                 if (typeof data.isDraft === 'boolean') currentCaseIsDraft = data.isDraft;

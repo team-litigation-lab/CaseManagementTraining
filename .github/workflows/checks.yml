@@ -32,14 +32,20 @@ jobs:
         run: node .github/scripts/private-files.mjs
       - name: Training Library cases and Front Desk Drill calls are consistent
         run: node .github/scripts/check-data.mjs
+      - name: Training Library numbers MC-100 and on work everywhere a number is taken (no MC-\d{2} limits)
+        run: node .github/scripts/library-ids.mjs
       - name: tailwind.css has every Tailwind class the page uses (rebuild with node .github/scripts/tailwind.mjs --write)
         run: node .github/scripts/tailwind.mjs
       - name: Gemini key pool, /api/call-ai and practice call results (Google answered by the test)
         run: node .github/scripts/call-ai.mjs
+      - name: A daily allowance per trainee on the paid AI reviews (Intake folder, Doc Hub; Claude answered by the test)
+        run: node .github/scripts/ai-daily-limit.mjs
       - name: The Training Library's realistic photos on the server (/api/library-photos; storage and Gemini answered by the test)
         run: node .github/scripts/library-photos.mjs
       - name: An aging sign-in is renewed while in use, never cut off mid-work
         run: node .github/scripts/session-renew.mjs
+      - name: A new case's first save is made once (two saves of one new case at once make one case and one Case ID; the real case API on SQLite)
+        run: node .github/scripts/first-save-once.mjs
       - name: The course reads trainees' John Doe cases to grade them (/api/course-cases; system ticket only, read-only)
         run: node .github/scripts/course-cases.cjs
       - name: Build the Pages Functions without deploying

@@ -118,7 +118,7 @@ let base;
     let c = await card(page);
     if (!c || c.name !== 'Richard Voss' || c.cards !== 1 || !/Voss & Tate LLP/.test(c.title) || !/\(555\) 010-7990/.test(c.text) || c.cases !== 2) fail(`Enter should pop up Richard Voss's card: ${JSON.stringify(c && { name: c.name, cards: c.cards, title: c.title, cases: c.cases })}`);
     if (!c || !c.also.includes('Brandon Voss')) fail(`the card should offer the other matches: ${JSON.stringify(c && c.also)}`);
-    if (c && /training library|\bMC-\d{2}\b/i.test(c.text)) fail('a trainee sees the Training Library on a contact card');
+    if (c && /training library|\bMC-\d{2,}\b/i.test(c.text)) fail('a trainee sees the Training Library on a contact card');
     // Also matching → switch
     await page.click('#ct-pop-also button:has-text("Brandon Voss")'); await page.waitForTimeout(150);
     c = await card(page);
@@ -207,7 +207,7 @@ let base;
     if (opened.pop || opened.id !== target.id || !String(opened.name || '').toLowerCase().includes(target.client.name.toLowerCase())) fail(`a case on the card should open that file and close the card: ${JSON.stringify(opened)}`);
     // the drop-down never names the Training Library either
     await type(page, 'santos'); l = await list(page);
-    if (/training library|\bMC-\d{2}\b/i.test(l.text)) fail('a trainee sees the Training Library in the contacts list');
+    if (/training library|\bMC-\d{2,}\b/i.test(l.text)) fail('a trainee sees the Training Library in the contacts list');
     await page.context().close();
 
     // ---- a trainee on a file they can edit (Case Management): typing in the contacts bar isn't an edit to the case ----

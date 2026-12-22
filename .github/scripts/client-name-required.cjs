@@ -8,7 +8,9 @@
 //     "Unnamed Client" fallback) is refused and takes no Case ID; a nameless draft (autosave) is still kept;
 //     with a name, the case is saved with its Case ID;
 //   - browser: 💾 Save Case and 🗄 Archive on an empty editor save nothing and say to enter the client's name
-//     (the Client's Name field takes the cursor); with a name typed, Save Case saves it and shows its Case ID.
+//     (the Client's Name field takes the cursor); with a name typed, Save Case saves it and shows its Case ID;
+//   - a new case's first save is made once: an autosave and Save Case at the same moment carry the same key and make one
+//     case (first-save-once.mjs checks the server side in full); the next new case has a key of its own.
 // Usage: node .github/scripts/client-name-required.cjs   (from the repository root; needs `npm i playwright`, Node 22+)
 const { chromium } = require('playwright');
 const { DatabaseSync } = require('node:sqlite');
@@ -120,6 +122,22 @@ const failures = []; const fail = (m) => failures.push(m);
     await page.click('#cab-save'); await page.waitForTimeout(1200);
     const saved = rows(), shown = (await page.textContent('#case-id-field')).trim();
     if (saved.length !== 1 || saved[0].client_name.toLowerCase() !== 'sam saved' || !saved[0].case_id || shown !== saved[0].case_id) fail(`Save Case with a name typed didn't save it with its Case ID: ${JSON.stringify({ saved, shown })}`);
+
+    // a new case's first save is made once (app.js newCaseKey, functions/api/case-repository.js clientKey): an autosave on
+    // its way and 💾 Save Case at the same moment used to make two cases of it
+    await page.evaluate(() => window.newCase()); await page.waitForTimeout(600);
+    await page.evaluate(() => { const f = document.getElementById('client-name-field'); f.innerText = 'Una Once'; f.dispatchEvent(new Event('input', { bubbles: true })); });
+    const sent = posts.length;
+    await page.evaluate(() => Promise.all([autoSaveProgress('ci-test'), saveCase()])); await page.waitForTimeout(600);
+    const una = rows().filter(r => String(r.client_name).toLowerCase() === 'una once'), keys = posts.slice(sent).map(p => p.clientKey);
+    if (keys.length !== 2 || !keys[0] || keys[0] !== keys[1]) fail(`the two first saves of one new case didn't carry the same key: ${JSON.stringify(keys)}`);
+    if (una.length !== 1 || !una[0].case_id || una[0].is_draft !== 0 || (await page.textContent('#case-id-field')).trim() !== una[0].case_id) fail(`an autosave and Save Case of one new case at once didn't make one saved case: ${JSON.stringify(una)}`);
+    // the next new case gets a key of its own
+    await page.evaluate(() => window.newCase()); await page.waitForTimeout(600);
+    await page.evaluate(() => { const f = document.getElementById('client-name-field'); f.innerText = 'Vic Next'; f.dispatchEvent(new Event('input', { bubbles: true })); });
+    await page.click('#cab-save'); await page.waitForTimeout(800);
+    const last = posts[posts.length - 1];
+    if (!last.clientKey || last.clientKey === keys[0] || rows().filter(r => String(r.client_name).toLowerCase() === 'vic next').length !== 1 || rows().filter(r => String(r.client_name).toLowerCase() === 'una once').length !== 1) fail(`the next new case was saved over the last one, or reused its key: ${JSON.stringify({ key: last.clientKey, rows: rows() })}`);
 
     await browser.close(); server.close();
     if (failures.length) { console.error('FAILED:\n - ' + failures.join('\n - ')); process.exit(1); }

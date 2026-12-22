@@ -20,7 +20,7 @@ const DDL = `CREATE TABLE IF NOT EXISTS mock_case_updates (
 async function ensureTable(db) {
     await db.prepare(DDL).run();
 }
-const MOCK_ID = /^MC-\d{2}$/;
+const MOCK_ID = /^MC-\d{2,}$/;   // MC-01 … MC-99, MC-100 and on
 const MAX_ROWS = 200;
 const MAX_BYTES = 200000;
 

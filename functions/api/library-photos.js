@@ -17,7 +17,7 @@ import { keyNames, geminiFetch, gatewayOn, portalPost } from '../_ai.js';
 // image models below in turn (GEMINI_IMAGE_MODELS, comma-separated, goes first); a site that only has the Portal's
 // AI gateway (AI_GATEWAY_SECRET) asks the gateway. Google bills image models on a key whose project has billing.
 const PREFIX = 'library-photos/';
-const SLOT = /^(MC-\d{2,3})\/(id|scene|v\d{1,2})$/;
+const SLOT = /^(MC-\d{2,})\/(id|scene|v\d{1,2})$/;
 const ASPECTS = new Set(['1:1', '3:4', '4:3', '2:3', '3:2', '16:9', '9:16']);
 const TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const MAX_BYTES = 2 * 1024 * 1024;
