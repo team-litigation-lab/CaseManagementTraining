@@ -61,6 +61,7 @@ const sys = (extra = {}) => ticket({ r: 's', p: 'course-cases', exp: soon(), j: 
     c('jana', 'Mary Smith', '2026-12-22 10:00:00');
     c('jana', 'Jane Doe', '2026-12-22 11:00:00');
     const idKen = c('ken', 'john doe', '2026-12-18 09:00:00', { raw: 'not json' });
+    const idTypo = c('jana', 'Jon Do', '2026-10-01 09:00:00', { caseId: 'LSH-2026-MVA-111111' });   // her John Doe case, the name mistyped: found by its pasted Case ID
     const idDee = c('dee', 'John Doe', '2026-12-10 09:00:00'); c('dee_old', 'John Doe', '2026-12-11 09:00:00');
     const idBea = c('bea_oct', 'John Doe', '2026-12-12 09:00:00'); c('bea_sep', 'John Doe', '2026-12-13 09:00:00');
     const idGia = c('guest-gia-guest--b300926', 'Doe John', '2026-12-14 09:00:00');
@@ -86,6 +87,15 @@ const sys = (extra = {}) => ticket({ r: 's', p: 'course-cases', exp: soon(), j: 
         { key: 'k-nobody', first: 'No', last: 'Body', batch: 'B300926' },
         { key: 'k-ada', first: 'Ada', last: 'Admin', batch: '' }
     ];
+    // a pasted Case ID: the trainee's own case comes first (pasted); someone else's is never read out
+    {
+        const p = await call(sys(), { trainees: [
+            { key: 'p-jana', first: 'Jana', last: 'Reyes', batch: 'B300926', caseId: ' lsh-2026-mva-111111 ' },
+            { key: 'p-ken', first: 'Ken', last: 'Other', batch: '', caseId: 'LSH-2026-MVA-111111' }] });
+        const pj = (p.data.results || []).find(x => x.key === 'p-jana'), pk = (p.data.results || []).find(x => x.key === 'p-ken');
+        if (!pj || !pj.pastedFound || pj.pastedCaseId !== 'LSH-2026-MVA-111111' || !pj.cases[0] || pj.cases[0].id !== Number(idTypo) || pj.cases[0].pasted !== true) fail(`a trainee's own pasted Case ID should come first: ${JSON.stringify(pj && { ...pj, cases: pj.cases.map(x => [x.id, x.pasted]) })}`);
+        if (!pk || pk.pastedFound !== false || pk.cases.some(x => x.id === Number(idTypo))) fail(`someone else's pasted Case ID should never be read out: ${JSON.stringify(pk && { ...pk, cases: pk.cases.map(x => x.id) })}`);
+    }
     let r = await call(sys(), { trainees });
     const by = {}; (r.data.results || []).forEach(x => { by[x.key] = x; });
     if (r.status !== 200 || !r.data.success || typeof r.data.at !== 'number' || r.data.results.length !== trainees.length) fail(`a good system ticket should be answered (${r.status} ${JSON.stringify(r.data).slice(0, 300)})`);

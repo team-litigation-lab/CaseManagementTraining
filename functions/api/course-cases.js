@@ -10,7 +10,9 @@
 //                                      {success:false, code, error}. With no PORTAL_SSO_SECRET here the Portal
 //                                      checks it (/api/verify-ticket), as it does for sign-in; the Portal not
 //                                      answering → 503 code "unreachable" (try again later, not a refusal).
-//   body {"trainees":[{"key","first","last","batch","u"}, …]}   at most 200 (more → 400). key is the course's own
+//   body {"trainees":[{"key","first","last","batch","u","caseId"?}, …]}   caseId: the Case ID the trainee pasted in the
+//     course; that case comes first in cases (pasted:true) when it is the trainee's own, and the result says pastedFound.
+//   At most 200 trainees (more → 400). key is the course's own
 //                                      id, echoed back; u (the Portal account id) is accepted and not used: the CMS
 //                                      keeps no Portal id, and sign-in finds the account by name and batch alone.
 //   200 {"success":true,"at":<ms>,"results":[{"key","found","username","status","why","cases":[…]}]}
@@ -70,7 +72,9 @@ export async function onRequestPost({ request, env }) {
     const db = env.DB;
     const asked = list.map(t => {
         t = t && typeof t === 'object' ? t : {};
-        return { key: String(t.key == null ? '' : t.key).slice(0, 200), first: String(t.first || '').trim().slice(0, 60), last: String(t.last || '').trim().slice(0, 60), batch: cleanGuestBatch(t.batch) || '' };
+        return { key: String(t.key == null ? '' : t.key).slice(0, 200), first: String(t.first || '').trim().slice(0, 60), last: String(t.last || '').trim().slice(0, 60), batch: cleanGuestBatch(t.batch) || '',
+            // the Case ID the trainee pasted in the course (optional): that case is read too, if it is theirs
+            caseId: String(t.caseId || '').trim().toUpperCase().slice(0, 40) };
     });
 
     // 1. the accounts: registered trainees (found by name) and the accounts sign-in made from a ticket (by username)
@@ -112,20 +116,40 @@ export async function onRequestPost({ request, env }) {
                  ) WHERE rn <= ${CASES_PER_TRAINEE} ORDER BY owner_username, rn`
             ).bind(...part));
         }
+        // the pasted Case IDs, one statement (read whoever owns it; kept below only when it is the trainee's own)
+        const pasters = new Map();   // Case ID → the usernames that pasted it
+        resolved.filter(x => x.user && x.t.caseId).forEach(x => pasters.set(x.t.caseId, (pasters.get(x.t.caseId) || new Set()).add(x.user.username)));
+        const pasted = [...pasters.keys()];
+        for (let i = 0; i < pasted.length; i += PER_QUERY) {
+            const part = pasted.slice(i, i + PER_QUERY);
+            statements.push(db.prepare(
+                `SELECT id, owner_username, case_id, client_name, phase, is_draft, updated_at, content, 1 AS pasted FROM case_repository
+                 WHERE upper(case_id) IN (${part.map(() => '?').join(', ')})`
+            ).bind(...part));
+        }
         const outs = typeof db.batch === 'function' ? await db.batch(statements) : await Promise.all(statements.map(s => s.all()));
+        const owners = new Set(names);
         outs.forEach(o => ((o && o.results) || []).forEach(row => {
+            if (!owners.has(row.owner_username)) return;
+            // a pasted Case ID that isn't the paster's own case: never read out
+            if (row.pasted && !(pasters.get(String(row.case_id || '').toUpperCase()) || new Set()).has(row.owner_username)) return;
+            const list0 = byOwner.get(row.owner_username) || [];
+            if (list0.some(c => c.id === row.id)) { if (row.pasted) list0.find(c => c.id === row.id).pasted = true; return; }
             let content = {};
             try { content = JSON.parse(row.content); } catch (e) { content = {}; }
             const list = byOwner.get(row.owner_username) || [];
             let fields = null;
             try { fields = caseFields(content); } catch (e) { /* content the reader can't follow: the raw content is still there */ }
-            list.push({ id: row.id, caseId: row.case_id || null, clientName: row.client_name || '', phase: row.phase || '', isDraft: !!row.is_draft, updatedAt: row.updated_at, content, fields });
+            const item = { id: row.id, caseId: row.case_id || null, clientName: row.client_name || '', phase: row.phase || '', isDraft: !!row.is_draft, updatedAt: row.updated_at, content, fields };
+            if (row.pasted) { item.pasted = true; list.unshift(item); } else list.push(item);
             byOwner.set(row.owner_username, list);
         }));
     }
 
     const results = resolved.map(({ t, user, why: w }) => user
-        ? { key: t.key, found: true, username: user.username, status: user.status || null, why: null, cases: byOwner.get(user.username) || [] }
+        ? Object.assign({ key: t.key, found: true, username: user.username, status: user.status || null, why: null, cases: byOwner.get(user.username) || [] },
+            // the pasted Case ID: found among their own cases, or not (no such case, or it is someone else's: never said which)
+            t.caseId ? { pastedCaseId: t.caseId, pastedFound: (byOwner.get(user.username) || []).some(c => c.pasted) } : {})
         : { key: t.key, found: false, username: null, status: null, why: w, cases: [] });
     return json({ success: true, at: Date.now(), results }, 200, { 'Cache-Control': 'no-store' });
 }
