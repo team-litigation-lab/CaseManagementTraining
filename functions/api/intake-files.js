@@ -4,6 +4,7 @@ import {
     ensureIntakeTable, checkForm, checkDocumentUpload, checkDocumentFields, rowToItem, REVIEWABLE_MIME,
 } from '../_intake.js';
 import { reviewIntake } from '../_intake-review.js';
+import { useDaily } from '../_ai-quota.js';
 
 // The Case Repository's Intake folder (intake-folder.js): intake files kept apart from the
 // case files, each checked against the intake checklist and reviewed by Claude.
@@ -15,7 +16,10 @@ import { reviewIntake } from '../_intake-review.js';
 // POST   { action: 'document', key, filename, mime, size, clientName?, dateOfLoss?, note? }
 //                                                         file an intake document already stored by /api/upload
 // POST   { action: 'review', id }               run the automatic review now (the page calls this
-//                                               right after a save or upload); returns the file
+//                                               right after a save or upload); returns the file.
+//                                               A paid review: INTAKE_REVIEW_DAILY_LIMIT a trainee a day
+//                                               (functions/_ai-quota.js; trainers aren't counted). Past it:
+//                                               429 { code: 'DAILY_LIMIT', error, file } and the file is unchanged.
 // POST   { action: 'moved', id, caseRepositoryId }        a typed intake became a case
 // DELETE /api/intake-files?id=<id>              delete (and its uploaded file)
 const MAX_CONTENT_BYTES = 600 * 1024;
@@ -131,6 +135,11 @@ export async function onRequestPost({ request, env }) {
     if (body.action === 'review') {
         const row = await getRow(db, body.id);
         if (!row || !isOwnerOrAdmin(session, row.owner_username)) return json({ success: false, error: 'Intake file not found.' }, 404);
+        // (only a review that goes to Claude counts: not when it isn't set up, nor a file type it can't read)
+        if (aiConfigured(env) && (row.kind !== 'document' || REVIEWABLE_MIME.has(row.doc_mime))) {
+            const quota = await useDaily(env, session, 'intake');
+            if (!quota.ok) return json({ success: false, code: 'DAILY_LIMIT', error: quota.error, file: rowToItem(row, session) }, 429);
+        }
         await db.prepare(`UPDATE intake_files SET ai_status = 'pending', ai_requested_at = datetime('now') WHERE id = ?`).bind(row.id).run();
         const review = await reviewIntake(env, row);
         const sets = [`ai_status = ?`, `ai_review = ?`, `ai_reviewed_at = datetime('now')`];

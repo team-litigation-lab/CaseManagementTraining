@@ -36,6 +36,8 @@ jobs:
         run: node .github/scripts/tailwind.mjs
       - name: Gemini key pool, /api/call-ai and practice call results (Google answered by the test)
         run: node .github/scripts/call-ai.mjs
+      - name: A daily allowance per trainee on the paid AI reviews (Intake folder, Doc Hub; Claude answered by the test)
+        run: node .github/scripts/ai-daily-limit.mjs
       - name: The Training Library's realistic photos on the server (/api/library-photos; storage and Gemini answered by the test)
         run: node .github/scripts/library-photos.mjs
       - name: An aging sign-in is renewed while in use, never cut off mid-work

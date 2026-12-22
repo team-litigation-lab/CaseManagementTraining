@@ -911,6 +911,8 @@ A separate folder in the Case Repository for **intake files**, kept apart from t
 
 For an uploaded document, the reviewer reads the file itself and reports which checklist details it contains, so the document's checklist score is filled in after the review. A typed intake is reviewed again only when it has changed. **↻ Review again** re-runs a review, and a review that never finished (for example, the page was closed) shows as *didn't finish* after 3 minutes. The **Needs attention** filter lists files with a missing essential, a red flag or a failed review.
 
+**A daily allowance.** Each review is paid, so a trainee gets `INTAKE_REVIEW_DAILY_LIMIT` reviews a day (default 25; a Pages variable), and the Doc Hub review a case save starts is held to `CASE_REVIEW_DAILY_LIMIT` a day (default 25). Past it the folder says today's reviews are used up and when they start again (00:00 UTC), the file stays as it was, and no review is asked for; for the Doc Hub, the case's review says so. Only reviews that actually go to Claude count, and trainers are never counted (`functions/_ai-quota.js`, table `ai_daily_use`, made on first use). The Call Simulator's `/api/call-ai` and `/api/live-call` already have their own per-trainee limits.
+
 **Setup.** The review uses the `ANTHROPIC_API_KEY` secret on the Pages project, the same one the Doc Hub review uses. Without it, the checklist still runs and the folder says the review isn't set up. The review asks Claude Opus 5.5 for structured JSON output and opts into Anthropic's server-side fallback, so a request declined by a safety classifier is retried on Anthropic's recommended fallback model.
 
 **Data** (D1, created on first use): `intake_files`, one row per file:

@@ -1,5 +1,6 @@
 import { json, requireSession, nextCaseId, isOwnerOrAdmin, buildFullName, runAutomatedReview, computeTrainingDay, detectChangedSections } from '../_utils.js';
-import { runAiReview } from '../_ai-review.js';
+import { runAiReview, storeAiReview } from '../_ai-review.js';
+import { useDaily } from '../_ai-quota.js';
 
 // Server-side Case Repository — replaces the old client-side localStorage
 // repository entirely, and also replaces the old append-only 'cases' sync
@@ -139,7 +140,7 @@ async function snapshotVersion(db, { caseRepositoryId, caseId, clientName, phase
 // create-case-reviews-table.sql) — silently no-ops (logs and continues) if
 // it doesn't exist yet, so this is safe to deploy before that migration
 // has been run.
-async function recordAutomatedReview(db, waitUntil, env, { caseRepositoryId, caseId, ownerUsername, row, content, previousContent }) {
+async function recordAutomatedReview(db, waitUntil, env, { session, caseRepositoryId, caseId, ownerUsername, row, content, previousContent }) {
     try {
         const findings = runAutomatedReview(content, row);
         const changedSections = detectChangedSections(previousContent, content);
@@ -194,9 +195,13 @@ async function recordAutomatedReview(db, waitUntil, env, { caseRepositoryId, cas
         // slow or failed AI call can never delay or break the response
         // the trainee is waiting on; it writes its result into the row
         // above a few seconds later, after the fact.
+        // A paid review: CASE_REVIEW_DAILY_LIMIT a day for the trainee whose save asked for it (functions/_ai-quota.js;
+        // trainers aren't counted). Past it, the row says so instead of a review.
         const docsChanged = changedSections.some(c => c.key === 'docs');
         if (docsChanged && waitUntil) {
-            waitUntil(runAiReview(env, { caseRepositoryId, trainingDay, content, clientName: row.client_name }));
+            const quota = env.ANTHROPIC_API_KEY ? await useDaily(env, session, 'case-doc') : { ok: true };
+            if (quota.ok) waitUntil(runAiReview(env, { caseRepositoryId, trainingDay, content, clientName: row.client_name }));
+            else await storeAiReview(db, caseRepositoryId, trainingDay, { status: 'skipped', reason: quota.error });
         }
     } catch (e) {
         console.error('case_reviews automated review failed', e);
@@ -359,6 +364,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
         try { previousContent = existing.content ? JSON.parse(existing.content) : null; } catch (e) { previousContent = null; }
 
         await recordAutomatedReview(db, waitUntil, env, {
+            session,
             caseRepositoryId: id, caseId, ownerUsername: existing.owner_username,
             row: {
                 client_name: clientName || '', phase: phase || existing.phase, date_of_loss: dateOfLoss, sol_bar: solBar,
@@ -413,6 +419,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     });
 
     await recordAutomatedReview(db, waitUntil, env, {
+        session,
         caseRepositoryId: result.id, caseId, ownerUsername: session.username,
         row: {
             client_name: clientName || '', phase: phase || 'Intake', date_of_loss: dateOfLoss, sol_bar: solBar,
