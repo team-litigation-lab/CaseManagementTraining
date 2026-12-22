@@ -332,13 +332,13 @@ There is no email, start date or password. The day they register counts as Day 1
 
 **One Batch ID format, B + MMDDYY** (since October 2026; it was B + DDMMYY). That's what trainees type, what an Admin's edit saves, and what the CMS issues itself: a trainer's account gets the day it was made, and a registration approved without one gets its start date (`nextBatchId` in `functions/_utils.js`). The batch the training platforms send is read the same way. Batch IDs saved in the old long form, with a trainee number (`B30092026-LSHADMIN-003`, `B05022026-LSHTRAINEE-001`, `B300926-LSHTRAINEE-004`, `B30092026`), are shortened to `B300926` / `B050226`, without the trainee number, the first time anyone signs in (`shortenOldBatchIds`); their dates keep the order they were given in. A Batch ID is shared by everyone in the batch, so it isn't unique.
 
-**The trade-off:** anyone who knows a trainee's username can sign in as them. An Admin approves every registration first (an Admin can suspend or revoke an account at any time). Admin access still needs the admin password.
+**The trade-off:** anyone who knows a trainee's username can sign in as them. An Admin approves every registration first (an Admin can suspend or revoke an account at any time). Admin access still needs the admin password, or an administrator's ticket from the Portal (good once).
 
 ## 👤 Name sign-in (removed)
 
 Typing a name no longer signs anyone in. From one of our training platforms the CMS used to take a
 trainee's name alone (`/api/guest-login`); that door is gone, with its page, its endpoint and its test.
-A trainee reaches the CMS through the LSH Training Portal (below), an admin with the admin password.
+A trainee reaches the CMS through the LSH Training Portal (below); an admin through the Portal too (an administrator's ticket signs them in once, below) or with the admin password.
 
 What is kept, and why:
 
@@ -1133,7 +1133,7 @@ D1 has no VACUUM (neither the Workers binding nor `wrangler` can run one), so th
 - **Training tools open signed in** (`.github/scripts/tool-links.cjs`, in the same job): the real `_portal.js` and `/api/portal-login` on SQLite with `PORTAL_SSO_SECRET` set, and a trainee arriving on a course link in a browser. Tickets are minted exactly as the course Worker signs them. It checks that:
   - a real ticket signs the registered trainee in, and the CMS never calls the Portal while it holds the secret;
   - one signed with another secret, one with either half altered, an expired one, one with no expiry and one dated far ahead are all refused with no session cookie;
-  - an administrator's and the Portal's own system ticket never sign anyone in;
+  - the Portal's own system ticket never signs anyone in; an administrator's ticket signs that trainer in as an Admin once (`functions/api/portal-login.js`), and used again it is refused;
   - arriving with a ticket shows no log-in form and no Portal card, takes the ticket out of the address, and opens the Call Simulator (on a line, graded), the Front Desk Drill, a Training Library case, the Case Library search, the Intake folder and the Firm Calendar;
   - with the CMS not locked to the Portal (`PORTAL_ONLY=off`, or no admin password yet) a course link still opens signed in, and a bad ticket there leaves the CMS's own sign-in up rather than saying there is none.
 - **Session identity** (`.github/scripts/session-identity.cjs`, in the same job): the real `requireSession`, time, drill, heartbeat, live-screen and logout code on SQLite, and a taken-over tab in a browser. It checks that:
