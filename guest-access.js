@@ -189,7 +189,7 @@
             portalOnly = !!(d && d.portalOnly);
             if (portalOnly) ssoOnly();
             // A tab opened with no session of its own first finds out whether this browser is still signed in
-            // (app.js, window.lshSessionRestore: a sign-in lasts until 8 hours with no activity, not until the tab closes).
+            // (app.js, window.lshSessionRestore: a sign-in outlasts the tab).
             const restored = Promise.resolve(window.lshSessionRestore).catch(() => false);
             if (wantAdmin) restored.then(adminArrived);
             else if (ticket) { /* already on its way (above) */ }

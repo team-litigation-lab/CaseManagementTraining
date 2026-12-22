@@ -12,9 +12,9 @@
 //   - wrong admin passwords: after 20 from one network in an hour, sign-ins with a password from
 //     there wait (even with the right password); another network isn't affected;
 //   - logging out ends that session: a heartbeat with the old cookie doesn't bring it back, and
-//     signing in again works; a sign-in lasts until 8 hours with no activity: a page opened again
-//     after 7 hours (the tab or browser closed) is still signed in (/api/session, a heartbeat), after
-//     9 hours neither brings it back, and a suspended account's cookie is refused;
+//     signing in again works; a trainee is never signed out for being idle: a page opened again
+//     hours later (the tab or browser closed) is still signed in (/api/session, a heartbeat); an Admin
+//     idle for 9 hours is signed out and neither brings it back; and a suspended account's cookie is refused;
 //   - a case opened in the editor (someone else's, or a library edit) can't run anything: scripts,
 //     on…= handlers, javascript: links and frames are dropped, while the app's own row buttons
 //     (× delete, Other ↺, + date…) and table rows stay; the rows the editor makes itself go
@@ -172,7 +172,7 @@ const imp = (f) => import(pathToFileURL(path.join(ROOT, f)).href);
     if (me.status !== 200 || me.data.user.username !== 'tia' || me.data.user.fullName !== 'Tia Trainee') fail(`a page opened again (its tab closed) didn't find its sign-in: ${me.status} ${JSON.stringify(me.data)}`);
     if ((await whoAmI('')).status !== 401) fail('/api/session answered with no cookie');
 
-    // ---- a sign-in lasts until 8 hours with no activity (closing the tab or the browser doesn't end it) ----
+    // ---- a trainee is never signed out for being idle; an Admin is after 8 hours ----
     const realNow = Date.now;
     Date.now = () => realNow() - 9 * 3600 * 1000;   // signed in 9 hours ago
     const old = await login({ username: 'tia', portalMode: 'Trainee' }, '10.0.0.11');
@@ -182,9 +182,15 @@ const imp = (f) => import(pathToFileURL(path.join(ROOT, f)).href);
     if ((await whoAmI(old.cookie)).status !== 200) fail('a sign-in idle for 7 hours was signed out (/api/session)');
     if (await beat(old.cookie) !== 200) fail('a sign-in idle for 7 hours couldn\'t carry on with a heartbeat');
     idleFor('-9 hours');
-    me = await whoAmI(old.cookie);
-    if (me.status !== 401 || me.data.code !== 'SESSION_EXPIRED') fail(`a sign-in idle for 9 hours was still signed in (/api/session ${me.status})`);
-    if (await beat(old.cookie) !== 401) fail('a tab coming back after 9 hours idle brought its session back with a heartbeat');
+    if ((await whoAmI(old.cookie)).status !== 200) fail('a trainee idle for 9 hours was signed out (/api/session)');
+    if (await beat(old.cookie) !== 200) fail('a trainee idle for 9 hours couldn\'t carry on with a heartbeat');
+    Date.now = () => realNow() - 9 * 3600 * 1000;
+    const oldAdmin = await login({ portalMode: 'Admin', password: 'ci-master-pass' }, '10.0.0.12');
+    Date.now = realNow;
+    sql.prepare("UPDATE heartbeats SET last_seen = datetime('now', '-9 hours') WHERE username = 'LSHADMIN123'").run();
+    me = await whoAmI(oldAdmin.cookie);
+    if (me.status !== 401 || me.data.code !== 'SESSION_EXPIRED') fail(`an Admin idle for 9 hours was still signed in (/api/session ${me.status})`);
+    if (await beat(oldAdmin.cookie) !== 401) fail('an Admin\'s tab coming back after 9 hours idle brought its session back with a heartbeat');
     sql.prepare("DELETE FROM heartbeats WHERE username = 'tia'").run();
     if (await beat(old.cookie) !== 401) fail('a sign-in 9 hours old with no heartbeat at all was brought back by one');
     if (await beat(t3.cookie) !== 200) fail('a recent sign-in with no heartbeat row yet was refused');

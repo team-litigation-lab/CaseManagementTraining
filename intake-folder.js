@@ -516,13 +516,13 @@
 
     // While the bar shows, the editor's own save paths save the intake instead of a case.
     const orig = {};
-    ['saveCase', 'archiveCaseAsDraft', 'updateCase', 'autoSaveProgress', 'newCase', 'loadCase', 'openMockCase', 'startNewCaseFromInactivityPrompt']
+    ['saveCase', 'archiveCaseAsDraft', 'updateCase', 'autoSaveProgress', 'newCase', 'loadCase', 'openMockCase']
         .forEach(n => { orig[n] = window[n]; });
     const wrap = (name, fn) => { if (typeof orig[name] === 'function') window[name] = fn; };
     wrap('saveCase', function () { return editing ? saveIntake() : orig.saveCase.apply(this, arguments); });
     wrap('archiveCaseAsDraft', function () { return editing ? saveIntake() : orig.archiveCaseAsDraft.apply(this, arguments); });
     wrap('updateCase', function () { return editing ? saveIntake() : orig.updateCase.apply(this, arguments); });
-    // Autosave (every minute, on inactivity, on leaving the page) saves the intake quietly and never makes a case draft.
+    // Autosave (when idle, when interrupted, on leaving the page) saves the intake quietly and never makes a case draft.
     wrap('autoSaveProgress', function () { return editing ? (hasCaseContent() ? saveIntake({ quiet: true }) : Promise.resolve(false)) : orig.autoSaveProgress.apply(this, arguments); });
     wrap('newCase', function () {
         if (editing) {
@@ -531,10 +531,6 @@
             return;
         }
         return orig.newCase.apply(this, arguments);
-    });
-    wrap('startNewCaseFromInactivityPrompt', async function () {
-        if (editing) { if (hasCaseContent()) await saveIntake({ quiet: true }); exitMode(); }
-        return orig.startNewCaseFromInactivityPrompt.apply(this, arguments);
     });
     // Opening another case leaves Intake mode; the intake is saved quietly first so nothing is lost.
     const leaveQuietly = () => { if (!editing) return; if (hasCaseContent()) saveIntake({ quiet: true }); exitMode(); };
