@@ -328,9 +328,7 @@ There is no email, start date or password. The day they register counts as Day 1
 
 **Signing in** with `PORTAL_ONLY=off` (or no admin password yet), on the Trainee Portal tab: **just the username**, once an Admin has approved the registration. The Batch ID was typed at registration and stays on the account, so it isn't asked for again (`functions/api/login.js`). Other capitals are fine (a phone capitalising the first letter) when only one trainee has that username; if two do, it has to be typed exactly. Trainees who registered earlier with a password sign in the same way. Only a Trainee account signs in by username: an Admin account never does (trainers use the Admin Portal tab and the admin password). A registration still waiting for approval, and a declined, suspended or revoked account, are refused as before. A browser tab opened before this change that still sends a Batch ID or password signs in too.
 
-**Changing a Batch ID** (Admins): in Master Control's **Registrations** or **Users** tab, each trainee has **✎ Batch ID**. Type the new one and press **Save** (or Enter; Esc cancels). It fixes a typo before approving, or moves a trainee to another batch. The trainee's next sign-in carries the new Batch ID (`functions/api/update-batch.js`). Admins' own Batch IDs can't be changed this way.
-
-In the **Users** tab, trainees are grouped by Batch ID, the newest batch first.
+**Changing a Batch ID** (Admins): in Master Control's **Registrations** tab, each registration still waiting has **✎ Batch ID**. Type the new one and press **Save** (or Enter; Esc cancels). It fixes a typo before approving. The trainee's next sign-in carries the new Batch ID (`functions/api/update-batch.js`). Admins' own Batch IDs can't be changed this way. Master Control has had no **Users** tab since 26 November 2026 (users are run from the Portal), so there is no button here for an approved trainee's Batch ID.
 
 **One Batch ID format, B + MMDDYY** (since October 2026; it was B + DDMMYY). That's what trainees type, what an Admin's edit saves, and what the CMS issues itself: a trainer's account gets the day it was made, and a registration approved without one gets its start date (`nextBatchId` in `functions/_utils.js`). The batch the training platforms send is read the same way. Batch IDs saved in the old long form, with a trainee number (`B30092026-LSHADMIN-003`, `B05022026-LSHTRAINEE-001`, `B300926-LSHTRAINEE-004`, `B30092026`), are shortened to `B300926` / `B050226`, without the trainee number, the first time anyone signs in (`shortenOldBatchIds`); their dates keep the order they were given in. A Batch ID is shared by everyone in the batch, so it isn't unique.
 
@@ -362,17 +360,17 @@ Code: `functions/_guest.js`, `guest-access.js`.
 
 ## 🔐 Signing in from the LSH Training Portal
 
-With the admin password set (and `PORTAL_ONLY` not `off`), trainees sign in only on the LSH Training Portal and open the CMS from there. The Portal's signed ticket says who they are (first and last name, and their Batch ID). Administrators type the admin password (`functions/api/portal-login.js`, `functions/_portal.js`, `guest-access.js`).
+With the admin password set (and `PORTAL_ONLY` not `off`), trainees sign in only on the LSH Training Portal and open the CMS from there. The Portal's signed ticket says who they are (first and last name, and their Batch ID). An administrator signed in on the Portal opens the CMS from an administrator's ticket, as their own trainer account (the Master Account when the ticket has no name), and each such ticket works once; on a direct visit, administrators type the admin password (`functions/api/portal-login.js`, `functions/_portal.js`, `guest-access.js`).
 
 ### 🔗 Training tools open signed in (no CMS log-in page)
 
 Every link a course sends here carries a fresh ticket (`?ticket=`), so a trainee following one lands **already signed in, on the page the link asked for**, and never meets a log-in form. The course repos put it on every link out — clicks, middle-clicks, `window.open` and a framed open — in `js/lsh-tool-links.js`, and their Worker signs it at `/api/auth/tool-ticket` with the Portal's `PORTAL_SSO_SECRET`. The CMS reads it in `guest-access.js` → `/api/portal-login`.
 
-- **One secret, one ticket format**, the Portal's own: `base64url(JSON {first, last, b, exp})` + `.` + `base64url(HMAC-SHA256("portal-sso:" + PORTAL_SSO_SECRET, payload))`, good for 5 minutes. With `PORTAL_SSO_SECRET` set here the CMS checks the signature itself; without it, it asks the Portal (`/api/verify-ticket`) and trusts only the Portal's answer.
+- **One secret, one ticket format**, the Portal's own: `base64url(JSON {first, last, b, exp, …})` + `.` + `base64url(HMAC-SHA256("portal-sso:" + PORTAL_SSO_SECRET, payload))`, good for 5 minutes. The CMS reads `first`, `last`, `b` and `exp` (and `r` / `n` on the Portal's own tickets); the Portal also sends `u`, `full`, `p` and `j`, which it doesn't read yet. With `PORTAL_SSO_SECRET` set here the CMS checks the signature itself; without it, it asks the Portal (`/api/verify-ticket`) and trusts only the Portal's answer.
 - **The whole landing surface** works this way: a case file (`?mock=`), the Training Library or the Case Library search (`?library=1`), the Call Simulator (`?calls=1&program=…&line=…`, `&mode=graded`), the Front Desk Drill (`?drill=1`), the Intake folder (`?intake=1`) and the Firm Calendar (`?calendar=1`). The ticket signs the trainee in first and is taken out of the address bar, then the link opens what it asked for.
 - **A ticket is always acted on**, locked in or not. Whether the CMS hides its own sign-in (`portalOnly`: the admin password set, `PORTAL_ONLY` not `off`) is a separate question from whether a ticket the courses signed is good. It used to be gated on being locked in, so clearing the admin password — or `PORTAL_ONLY=off` — quietly turned every course link back into a log-in page.
 - **A ticket always wins** over whatever session the browser already has: whoever opened the link is who is signed in.
-- **Nothing is relaxed to make a link work.** An administrator's ticket (`{r:"a"}`) and the Portal's own system ticket (`{r:"s"}`) never sign anyone in — administrators type the admin password. A ticket that is expired, dated more than 10 minutes ahead, signed with another secret, or altered in either half is refused, and the trainee gets the normal sign-in (the Portal card when the CMS is locked to it, its own sign-in screen when it isn't).
+- **Nothing is relaxed to make a link work.** The Portal's own system ticket (`{r:"s"}`) never signs anyone in, and an administrator's ticket (`{r:"a"}`) signs its trainer in once only (`useTicketOnce`). A ticket that is expired, dated more than 10 minutes ahead, signed with another secret, or altered in either half is refused, and the trainee gets the normal sign-in (the Portal card when the CMS is locked to it, its own sign-in screen when it isn't).
 
 **Finding the trainee's account** (by first and last name; capitalisation, accents and a middle initial or suffix don't matter):
 - **One account has the name:** that one. A registration still waiting is approved by the Portal, and one this CMS declined is reinstated by it — declining was a ruling on registering here, and registering happens on the Portal now. Suspended and revoked accounts get their usual message: those are an administrator closing an account, and no ticket talks past them.
@@ -383,7 +381,7 @@ Every link a course sends here carries a fresh ticket (`?ticket=`), so a trainee
   3. one approved account beside ones still waiting (never signed in, so empty): the approved one.
 
   Declined registrations are left out **before** the Batch ID and not after it. The other way round, a declined registration carrying the trainee's current batch won that narrowing and became the only match, and the account they actually use was dropped for it — which is how a trainee who had just registered on the Portal was told, on opening the CMS, that their registration had been declined.
-- **Still more than one** (two approved accounts in the same batch, or one beside a suspended or revoked one): refused, never guessed. The trainee is asked to tell their trainer, who removes the extra account or gives each one its own Batch ID in Master Control → Users. A suspended account never lets its owner in through another account with the same name.
+- **Still more than one** (two approved accounts in the same batch, or one beside a suspended or revoked one): refused, never guessed. The trainee is asked to tell their trainer. (The message still says Master Control → Users, where the extra account used to be removed or given its own Batch ID; that tab was taken out on 26 November 2026, so there is no button for it in the CMS today.) A suspended account never lets its owner in through another account with the same name.
 
 ## 🪪 The case header: Client's Name, SSN and the Client's ID
 
@@ -1104,14 +1102,6 @@ D1 has no VACUUM (neither the Workers binding nor `wrangler` can run one), so th
   - ✕ (top right of the case) and Close (the bar at the bottom) ask first and leave the editor blank, and with nothing open they say so;
   - 🗑 Discard Case: with nothing open it says so; a case never saved is cleared without deleting anything; a saved case is deleted after asking, and one the server refuses to delete stays open.
 
-- **Case Logs delete** (`.github/scripts/case-logs.cjs`, in the same job): Master Control as an Admin. It checks that:
-  - every case has a Delete button;
-  - the search finds a trainee's cases by the trainee's name;
-  - Delete asks first, and Cancel deletes nothing;
-  - ticked cases survive the list's refresh, and Delete selected deletes them all;
-  - Select all shown ticks only what the search shows;
-  - a refused delete leaves the case, with a message.
-
 - **Latest updates** (`.github/scripts/latest-updates.cjs`, in the same job): the real `/api/case-repository` on SQLite, and the view in a browser. It checks that:
   - a trainee gets their own cases and an Admin gets everyone's, newest first, each with its latest Case Note (by date, not by row);
   - the search finds notes by text (across `&nbsp;` and tags) or date, only in cases the user may see. SQL wildcards are searched as text, and a damaged saved case doesn't break the list;
@@ -1230,8 +1220,8 @@ D1 has no VACUUM (neither the Workers binding nor `wrangler` can run one), so th
   - a session stays alive with a heartbeat up to 2 minutes old (a background tab, e.g. while on a Google Meet tab) and ends after that;
   - `/api/state` lists the last minute's pings sent to whoever asks (the one sent to two trainees shows only the asker), with their age measured on the server, and none to someone signed out;
   - registration asks for just the Full Name, Batch ID and Username (nothing grayed out), refuses a bad name, Batch ID or username, saves the name split into its columns, keeps the typed Batch ID through approval, then opens sign-in with the username filled in; it scrolls on a small screen;
-  - Batch IDs are `B` + MMDDYY: any typed form is read as that (the date must be real, so 31 Feb is refused; the older DDMMYY ones still read as they are), the CMS issues them that way, the old long forms saved before are shortened at the first sign-in, and the Users tab groups trainees by Batch ID, the newest batch first;
-  - an Admin changes a trainee's Batch ID with ✎ Batch ID in the Registrations and Users tabs (an empty one isn't sent; Esc cancels); trainees can't, an Admin's own can't be, and it's logged;
+  - Batch IDs are `B` + MMDDYY: any typed form is read as that (the date must be real, so 31 Feb is refused; the older DDMMYY ones still read as they are), the CMS issues them that way, the old long forms saved before are shortened at the first sign-in, the newest batch first;
+  - an Admin changes a trainee's Batch ID with ✎ Batch ID in the Registrations tab (an empty one isn't sent; Esc cancels); trainees can't, an Admin's own can't be, and it's logged; Master Control has no Users tab;
   - a tab still running the old Training Calendar is told to reload.
 - **Case editor sections** (`.github/scripts/sections.cjs`, in the same job). It checks that:
   - the page's positional fields are unchanged, and a case saved by the previous version loads field for field;

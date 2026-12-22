@@ -16,11 +16,10 @@
 // Admin account, and a registration waiting for approval or a revoked one is still refused; registration
 // asks for just the full name, Batch ID and username (no grayed-out field), keeps the
 // typed Batch ID through approval, and scrolls on a small screen; an Admin changes a
-// trainee's Batch ID in the Registrations and Users tabs (never an Admin's), and the
+// trainee's Batch ID in the Registrations tab (never an Admin's; Master Control has no Users tab), and the
 // trainee's next sign-in carries the new one; the Trainee tab has no second box; Batch IDs are B + MMDDYY (a real date; older DDMMYY ones kept), typed in
 // any form, issued that way, and the old long forms saved before are shortened at the
-// first sign-in; the Users tab groups trainees by Batch ID,
-// the newest batch first; the sign-in views are forms of their own (a name the browser fills in there
+// first sign-in; the sign-in views are forms of their own (a name the browser fills in there
 // stays there, and signing in never reloads the page), and a search box the browser autofills by itself is
 // emptied again (not one being typed in, nor a name box); a browser tab still running the old Training
 // Calendar gets told to reload. The admin password here is a test value.

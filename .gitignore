@@ -4,3 +4,6 @@
 !.dev.vars.example
 .env*
 !.env.example
+
+# npm packages and miniflare's local cache (node_modules/.mf/, written by `wrangler pages dev`): never committed
+node_modules/

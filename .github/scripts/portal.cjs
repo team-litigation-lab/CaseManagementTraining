@@ -1,6 +1,7 @@
 // Portal-only sign-in test: with the admin password set (and PORTAL_ONLY not "off"), the CMS signs trainees in only from the
 // LSH Training Portal's ticket (checked by the Portal, stubbed here), never by a typed name or a username alone, never lets a
-// trainee register in the CMS, and never signs an administrator in from a ticket (they type the admin password). When several
+// trainee register in the CMS, signs an administrator in from the Portal's admin ticket once only (as their own trainer account,
+// or the Master Account when the ticket has no name), and never from the system ticket. When several
 // accounts have the trainee's name it narrows them down (declined registrations left out first, then the Batch ID, then the
 // approved account over ones still waiting) and refuses, never guesses, when it can't tell them apart (two approved; one
 // beside a suspended one). The Portal's approval is the only approval: a trainee with no CMS account gets one, already
