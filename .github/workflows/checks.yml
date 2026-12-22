@@ -32,6 +32,8 @@ jobs:
         run: node .github/scripts/private-files.mjs
       - name: Training Library cases and Front Desk Drill calls are consistent
         run: node .github/scripts/check-data.mjs
+      - name: Training Library numbers MC-100 and on work everywhere a number is taken (no MC-\d{2} limits)
+        run: node .github/scripts/library-ids.mjs
       - name: tailwind.css has every Tailwind class the page uses (rebuild with node .github/scripts/tailwind.mjs --write)
         run: node .github/scripts/tailwind.mjs
       - name: Gemini key pool, /api/call-ai and practice call results (Google answered by the test)

@@ -39,7 +39,7 @@ function inspect(buf) {
     raw = parts.join('\n');
     const text = (raw.match(/\((?:\\.|[^\\)])*\)\s*Tj/g) || []).map(s => s.replace(/\)\s*Tj$/, '').slice(1).replace(/\\(.)/g, '$1')).join('\n');
     // each case's section opens with "MC-01  ·  LSH-2026-…" in its title band
-    const sections = (text.match(/\bMC-\d{2}  ·  LSH-/g) || []).map(x => x.slice(0, 5));
+    const sections = (text.match(/\bMC-\d{2,}  ·  LSH-/g) || []).map(x => x.split(' ')[0]);
     return { pdf: parts[0].startsWith('%PDF'), pages: (raw.match(/\/Type \/Page\b(?!s)/g) || []).length, text, sections, bytes: buf.length };
 }
 

@@ -36,7 +36,7 @@ import { useDaily } from '../_ai-quota.js';
 // file, marked content.trainingLibraryId: one per trainee per file. ?library=MC-04 finds it, and
 // saving a new case for a file they already have a case for updates that case instead, so a second
 // one (or a draft) is never made. Their finalized case wins over an old draft, then the newest.
-const LIBRARY_ID = /^MC-\d{2,3}$/;
+const LIBRARY_ID = /^MC-\d{2,}$/;   // MC-01 … MC-99, MC-100 and on
 function libraryIdOf(value) {
     const id = String(value || '').trim().toUpperCase();
     return LIBRARY_ID.test(id) ? id : null;

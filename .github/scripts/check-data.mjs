@@ -81,7 +81,7 @@ if (!PHASES.length || !TYPES.length || !SPECIALTIES.length) bad('Could not read 
 const ids = new Set();
 for (const c of MOCK_CASES) {
     const where = `${c.id || '(no id)'}`;
-    if (!/^MC-\d{2}$/.test(c.id || '')) bad(`${where}: id must look like MC-01`);
+    if (!/^MC-\d{2,}$/.test(c.id || '')) bad(`${where}: id must look like MC-01 (or MC-100 on)`);
     if (ids.has(c.id)) bad(`${where}: duplicate id`);
     ids.add(c.id);
     for (const k of ['summary', 'caseType', 'phase', 'dateOfLoss', 'sol', 'narrative']) if (!c[k]) bad(`${where}: missing ${k}`);
