@@ -20,7 +20,7 @@ To add one: put a 256 px (or larger) square JPG here as `<name>-<birth year>.jpg
 | `bjorn-courthope-1988.jpg` | `SFHQ_pt4_00006169.jpg` |
 | `ahmed-rahman-1985.jpg` | `SFHQ_pt4_00006953.jpg` |
 | `james-wilson-1983.jpg` | `SFHQ_pt4_00005443.jpg` |
-| `john-doe-1982.jpg` | `SFHQ_pt4_00000488.jpg` |
+| `darius-thackeray-1982.jpg` | `SFHQ_pt4_00000488.jpg` |
 | `carlos-mendoza-1977.jpg` | `SFHQ_pt4_00001405.jpg` |
 | `derek-thompson-1975.jpg` | `SFHQ_pt4_00002547.jpg` |
 | `brian-o-neill-1972.jpg` | `SFHQ_pt4_00001308.jpg` |
@@ -59,7 +59,7 @@ To add one: put a 256 px (or larger) square JPG here as `<name>-<birth year>.jpg
 | `victor-salazar-1971.jpg` | `SFHQ_pt4_00007674.jpg` (shard 12) |
 | `mateo-salazar-2001.jpg` | `SFHQ_pt4_00009674.jpg` (shard 12) |
 | `tanya-wells-1989.jpg` | `SFHQ_pt4_00011746.jpg` (shard 12) |
-| `john-doe-1990.jpg` | `SFHQ_pt4_00114280.jpg` (shard 15) |
+| `jonah-ashworth-1990.jpg` | `SFHQ_pt4_00114280.jpg` (shard 15) |
 | `jane-doe-1990.jpg` | `SFHQ_pt4_00076839.jpg` (shard 15) |
 | `james-doe-1979.jpg` | `SFHQ_pt4_00104134.jpg` (shard 15) |
 | `sarah-miller-1996.jpg` | `SFHQ_pt4_00051788.jpg` (shard 15) |

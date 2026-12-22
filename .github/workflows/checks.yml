@@ -38,6 +38,8 @@ jobs:
         run: node .github/scripts/library-photos.mjs
       - name: An aging sign-in is renewed while in use, never cut off mid-work
         run: node .github/scripts/session-renew.mjs
+      - name: The course reads trainees' John Doe cases to grade them (/api/course-cases; system ticket only, read-only)
+        run: node .github/scripts/course-cases.cjs
       - name: Build the Pages Functions without deploying
         run: npx --yes wrangler@3 pages functions build --outdir "$RUNNER_TEMP/dist"
 
@@ -194,6 +196,10 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/course-bridge.cjs
+      - name: The case the course grades, read by name without a browser (functions/_case-fields.js against the real editor)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/course-case-fields.cjs
       - name: Doc Hub (file naming, links, and the Google Drive backup with Google answered by the test)
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules

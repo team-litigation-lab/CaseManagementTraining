@@ -53,7 +53,7 @@
     const ID_PHOTOS = new Set(`
         marcus-lee-2000 schuyler-beauchamp-2000 jose-hernandez-1994 andre-coleman-1991
         rhys-beaumont-1991 bjorn-courthope-1988 ahmed-rahman-1985 james-wilson-1983
-        john-doe-1982 carlos-mendoza-1977 derek-thompson-1975 brian-o-neill-1972 samuel-boateng-1970
+        darius-thackeray-1982 carlos-mendoza-1977 derek-thompson-1975 brian-o-neill-1972 samuel-boateng-1970
         cian-masserene-1970 robert-chen-1969 walter-grant-1968 tomas-rivera-1964
         jose-hernandez-1962 william-harris-1958 james-wilson-1956 george-hammond-1949
         harold-jenkins-1948 keisha-brown-1995 brittany-kirkcudbright-1996 niamh-cholmondeley-1998
@@ -63,7 +63,7 @@
         maria-santos-1971 siobhan-masserene-1968 linda-garcia-1961 saoirse-shaughnessy-1955
         patricia-lewis-1946 darnell-brooks-1984 keisha-brooks-1986 victor-salazar-1971 mateo-salazar-2001
         tanya-wells-1989
-        john-doe-1990 jane-doe-1990 james-doe-1979 sarah-miller-1996 david-chen-1973 elena-rodriguez-1984 mark-thompson-1991 gladys-winslow-1952
+        jonah-ashworth-1990 jane-doe-1990 james-doe-1979 sarah-miller-1996 david-chen-1973 elena-rodriguez-1984 mark-thompson-1991 gladys-winslow-1952
         james-taylor-2003 sophie-vane-1998 robert-lee-1981 bradley-peterson-1988 omar-hassan-1979 andre-brooks-1990 tricia-nguyen-1995
         dana-whitfield-1991 nora-castellanos-1991 leah-brennan-1991 tamika-rhodes-1991 erin-valdez-1991 grace-holloway-1991`.split(/\s+/).filter(Boolean));
     const photoSlug = (who, dob) => `${who} ${String(dob || '').slice(-4)}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
