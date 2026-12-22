@@ -1294,4 +1294,4 @@ D1 has no VACUUM (neither the Workers binding nor `wrangler` can run one), so th
 
 To run them locally: `node .github/scripts/check-site.mjs`, `node .github/scripts/check-data.mjs`, `node .github/scripts/call-ai.mjs`, `node .github/scripts/smoke.cjs` and `node .github/scripts/calendar.cjs` (the last two need Playwright; `calendar.cjs` needs Node 22.13 or later for `node:sqlite`).
 
-`_redirects` keeps `wrangler.toml`, this README, `.github/` and the Functions source off the published site.
+`_redirects` keeps `wrangler.toml`, this README, `.github/`, the Functions source and `node_modules/` (miniflare's cache there holds the developer's location) off the published site; `.github/scripts/private-files.mjs` checks it.

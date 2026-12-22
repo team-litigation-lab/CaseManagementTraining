@@ -4,3 +4,5 @@
 /README.md / 302
 /.github/* / 302
 /functions/* / 302
+# Miniflare's local cache (node_modules/.mf/cf.json) holds the developer's location; node_modules is never part of the site.
+/node_modules/* / 302

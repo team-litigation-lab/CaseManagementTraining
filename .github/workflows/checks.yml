@@ -28,6 +28,8 @@ jobs:
           node-version: 22
       - name: JavaScript syntax, local files, JSON
         run: node .github/scripts/check-site.mjs
+      - name: Repository files that aren't part of the site (node_modules, wrangler.toml, functions/) are redirected, not served
+        run: node .github/scripts/private-files.mjs
       - name: Training Library cases and Front Desk Drill calls are consistent
         run: node .github/scripts/check-data.mjs
       - name: tailwind.css has every Tailwind class the page uses (rebuild with node .github/scripts/tailwind.mjs --write)
