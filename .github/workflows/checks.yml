@@ -140,6 +140,10 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/library-pdf.cjs
+      - name: Training Library documents (👁 View document on every Doc Hub row of a library file, its start states too; figures, bill totals, the viewer)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/library-docs.cjs
       - name: New Intake (graded; the five intake sheets create the case)
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
