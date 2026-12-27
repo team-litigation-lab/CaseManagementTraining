@@ -17,6 +17,9 @@
 
    Only facts in the summary or the file are used: a figure the file doesn't give
    is left out, never made up. A bill's lines add up to the balance it shows.
+   A row with itemized `lines` (and `payments`) in mock-cases.js is drawn line by line, as the provider
+   billed it: the billing errors the trainer key plants (a duplicate visit, visits before the accident, a
+   charge for someone else, an unrelated item on a lien) are on the document, unmarked, for the trainee to find.
    Every document says it is a training document (fictional).
 
    Where it shows: any Doc Hub row whose text is a library summary, on a library
@@ -205,11 +208,13 @@
     };
 
     // 🧾 Itemized statement from a provider
-    B.bill = (c, s) => {
+    B.bill = (c, s, ctx) => {
         const m = /^(.+?): itemized statement(?: as of (\d{2}\/\d{2}\/\d{4}))?, DOS (\d{2}\/\d{2}\/\d{4})(?: – (\d{2}\/\d{2}\/\d{4}))?\. Balance shown: (\$\s?[\d,.]+)/.exec(norm(s));
         if (!m) return B.billing(c, s);
         const [, prov, asOf, from, to, balS] = m;
         const bal = cents(balS), fac = facilityOf(c, prov);
+        const item = itemized(ctx, s);
+        if (item && item.lines.some(l => l.charge != null)) return billLines(c, prov, asOf, from + (to ? ' – ' + to : ''), bal, fac, item);
         const chg = fac && cents(fac.charges) != null && cents(fac.charges) >= bal ? cents(fac.charges) : bal;
         const rows = [], range = from + (to ? ' – ' + to : '');
         const ch = (c.chrono || []).find(x => sameName(x.facility, prov));
@@ -237,6 +242,28 @@
             ${payers.length ? p('<b>Paid on this account:</b> ' + payers.join('; ') + '.') : ''}
             ${bal === 0 ? '<div class="ld-stamp">PAID · $ 0.00 DUE</div>' : `<div class="ld-due">Amount due: <b>${money(bal)}</b></div>`}`;
     };
+
+    // A row's itemized lines, when the file gives them (`lines` and `payments` on the Doc Hub row in mock-cases.js):
+    // the statement then shows each line as the provider billed it, errors included. Nothing is marked: the trainee finds them.
+    const itemized = (ctx, s) => {
+        const r = ctx && ctx.row;
+        return r && Array.isArray(r.lines) && r.lines.length && norm(r.summary).includes(norm(s)) ? r : null;
+    };
+    const dollars = (n) => Math.round(Number(n) * 100);
+    function billLines(c, prov, asOf, range, bal, fac, item) {
+        const rows = item.lines.map(l => ({ cells: [esc(l.date), esc(l.code || ''), esc(l.desc), money(dollars(l.charge)), ''], num: [3, 4], attrs: ` data-ld-charge="${dollars(l.charge)}"` }))
+            .concat((item.payments || []).map(x => ({ cells: [esc(x.date || ''), '', esc(x.desc), '', money(dollars(x.amount))], num: [3, 4], attrs: ` data-ld-credit="${dollars(x.amount)}"` })));
+        const chg = item.lines.reduce((a, l) => a + dollars(l.charge), 0), cr = (item.payments || []).reduce((a, x) => a + dollars(x.amount), 0);
+        const lop = (c.liens || []).find(l => /LOP|letter of protection/i.test(l.entity + ' ' + l.notes) && sameName(l.entity, prov));
+        const payers = (item.payments || []).filter(x => /^Payment: /.test(x.desc)).map(x => esc(x.desc.replace(/^Payment: /, '')));
+        return `${orgHead(prov, (fac && fac.specialty ? fac.specialty + ' · ' : '') + 'Patient Accounts' + (fac && fac.email ? ' · ' + fac.email : ''))}${title('Itemized Statement', asOf ? 'Statement as of ' + asOf : '')}
+            ${kv([['Patient', c.client.name], ['Date of birth', c.client.dob], ['Address', c.client.address], ['Date of injury', c.dateOfLoss], ['Dates of service', range], ['Statement date', asOf], ['Responsible party', lop ? `Letter of Protection: ${firm().name} (${c.attorney})` : '']].concat(ins(c)))}
+            ${table(['Date', 'Code', 'Description', 'Charges', 'Payments / credits'], rows,
+                `<tr><td colspan="3"><b>Totals</b></td><td class="n"><b>${money(chg)}</b></td><td class="n"><b>${money(cr)}</b></td></tr><tr><td colspan="3"><b>Balance due</b></td><td></td><td class="n"><b>${money(bal)}</b></td></tr>`,
+                ` class="ld-tab ld-bill ld-lines" data-ld-balance="${bal}"`)}
+            ${payers.length ? p('<b>Paid on this account:</b> ' + payers.join('; ') + '.') : ''}
+            ${bal === 0 ? '<div class="ld-stamp">PAID · $ 0.00 DUE</div>' : `<div class="ld-due">Amount due: <b>${money(bal)}</b></div>`}`;
+    }
 
     // 🧾 Bills on file with no itemized statement (a list from the file's providers)
     B.billing = (c, s) => {
@@ -321,7 +348,7 @@
         if (facs.length === 1) return [{ cells: [esc(facs[0].name) + (d ? ' — ' + esc(d[2]) : ''), esc(d ? d[1] : facs[0].dates), money(amt)], num: [2] }];
         return [{ cells: ['Accident-related benefits paid', esc(c.dateOfLoss ? 'From ' + c.dateOfLoss : ''), money(amt)], num: [2] }];
     }
-    B.lien = (c, s) => {
+    B.lien = (c, s, ctx) => {
         const t = norm(s);
         const m = /^(.+?):\s*(lien letter|payoff letter)(?:,\s*good through (\d{2}\/\d{2}\/\d{4}))?:\s*(\$\s?[\d,.]+)/i.exec(t);
         let entity = m ? m[1] : '', amt = m ? cents(m[4]) : amountsIn(t)[0], thru = m ? m[3] : ((/good through (\d{2}\/\d{2}\/\d{4})/.exec(t) || [])[1] || '');
@@ -351,6 +378,8 @@
             const r = /\(\$\s?([\d,.]+)\s*→\s*\$\s?([\d,.]+)\)/.exec(t);
             rows = r ? [{ cells: ['Lien amount before the reduction', '', money(cents(r[1]))], num: [2] }, { cells: ['Reduction agreed', esc(date), money(cents(r[1]) - cents(r[2]))], num: [2] }, { cells: ['<b>Reduced amount to be paid</b>', '', `<b>${money(cents(r[2]))}</b>`], num: [2] }] : [];
             amt = r ? cents(r[2]) : amt;
+        } else if (itemized(ctx, s) && itemized(ctx, s).lines.some(x => x.paid != null)) {
+            rows = itemized(ctx, s).lines.map(x => ({ cells: [esc(x.desc), esc(x.date), money(dollars(x.paid))], num: [2], attrs: ` data-ld-paid="${dollars(x.paid)}"` }));
         } else rows = l && amt != null ? itemize(c, l, amt) : (amt != null ? [{ cells: [final ? 'Conditional payments (final demand)' : 'Benefits paid / amount claimed', '', money(amt)], num: [2] }] : []);
         const heading = payoff ? 'Payoff Letter' : reduction ? 'Lien Reduction' : final ? 'Final Demand' : type === 'Child Support' ? 'Notice of Child Support Lien' : 'Notice of Lien and Right of Reimbursement';
         const head = type === 'Medicare' ? orgHead(parts[0], parts[1] || 'Benefits Coordination & Recovery Center') : orgHead(parts[0], parts[1] || ({ 'Funding': 'Payoff Department', 'Child Support': 'Child Support Division', 'Workers\' Comp': 'Lien Unit' }[type] || 'Recovery Unit'));
@@ -359,7 +388,7 @@
             ${kv([[type === 'Child Support' ? 'Obligor' : payoff ? 'Client' : 'Member / patient', c.client.name], ['Date of birth', c.client.dob], ['Date of loss', c.dateOfLoss], ['Our file no.', l && l.file], ['Cause no.', cause], ['Member ID', member], ['Your file', c.caseNumber], ['Reduction request received', reqSent]])}
             ${p(payoff ? `This is the payoff on the funding agreement with your client, <b>${esc(c.client.name)}</b>.` : `This office asserts ${esc(type === 'Child Support' ? 'a child support lien' : 'a lien')} on any recovery by <b>${esc(c.client.name)}</b> for the ${esc(caseWord(c))} of <b>${esc(c.dateOfLoss)}</b>.`)}
             ${n ? p(esc(n)) : ''}
-            ${rows.length ? table([payoff ? 'Item' : 'Provider / item', 'Date(s)', 'Amount'], rows, amt != null ? `<tr><td colspan="2"><b>${payoff ? 'Payoff amount' : final ? 'Total due' : 'Amount claimed'}${thru ? ' (good through ' + esc(thru) + ')' : ''}</b></td><td class="n"><b>${money(amt)}</b></td></tr>` : '') : ''}
+            ${rows.length ? table([payoff ? 'Item' : 'Provider / item', 'Date(s)', 'Amount'], rows, amt != null ? `<tr><td colspan="2"><b>${payoff ? 'Payoff amount' : final ? 'Total due' : 'Amount claimed'}${thru ? ' (good through ' + esc(thru) + ')' : ''}</b></td><td class="n"><b>${money(amt)}</b></td></tr>` : '', ` class="ld-tab ld-lien"${amt != null ? ` data-ld-total="${amt}"` : ''}`) : ''}
             <div class="ld-due">${payoff ? 'Payoff' : final ? 'Final demand' : 'Amount claimed'}: <b>${esc(money(amt))}</b>${thru ? ` · good through <b>${esc(thru)}</b>` : ''}</div>
             ${h('Right of reimbursement')}${p(esc(RIGHTS[type] || RIGHTS['HI Subro']))}
             ${final ? p(esc(sentences(t).filter(x => /due|days/i.test(x)).join(' '))) : ''}
@@ -540,7 +569,7 @@
     // A row's document: { kinds, title, html } (html: the pages, each one an .ld-paper)
     function build(c, cat, summary, extra) {
         const s = norm(summary);
-        const ctx = Object.assign({ cat }, extra || {});
+        const ctx = Object.assign({ cat, row: rowData(c, s) }, extra || {});
         const ps = pages(cat, s);
         const html = ps.map(pg => {
             let inner;
@@ -550,6 +579,18 @@
         }).join('');
         const label = (pg) => pg.kind === 'lien' ? (/payoff/i.test(pg.s) ? 'Payoff letter' : /final demand/i.test(pg.s) ? 'Final demand' : /reduction/i.test(pg.s) ? 'Lien reduction' : 'Lien letter') : (KIND_LABEL[pg.kind] || 'Document');
         return { kinds: ps.map(x => x.kind), title: ps.map(label).join(' + '), html };
+    }
+
+    // The file's Doc Hub row with this summary that carries itemized lines, in the file as it is or any start state
+    // (a start state's copy of a document is the same document: its lines are on the base row only)
+    function rowData(c, s) {
+        const k = low(s), file = (c && findCase(c.id)) || c;
+        if (!file) return null;
+        for (const st of [c].concat(states(file).map(x => x.c))) {
+            const d = (st.docs || []).find(x => x && Array.isArray(x.lines) && low(x.summary) === k);
+            if (d) return d;
+        }
+        return null;
     }
 
     /* ---------- which file a row belongs to ---------- */
@@ -642,6 +683,8 @@
     .ld-tab td{border-bottom:1px solid #e2e8f0;padding:6px 8px;vertical-align:top}
     .ld-tab td.n,.ld-tab th:last-child{text-align:right;white-space:nowrap}
     .ld-tab tfoot td{border-top:2px solid #1E2340;background:#fff7ef}
+    .ld-tab.ld-lines th:nth-child(4){text-align:right}
+    .ld-tab.ld-lines td:first-child,.ld-tab.ld-lines td:nth-child(2){white-space:nowrap}
     .ld-ul{margin:6px 0 6px 20px}
     .ld-to{margin:10px 0;font-weight:800}
     .ld-due{margin:12px 0;padding:10px 14px;border:2px solid #1E2340;border-radius:6px;font:800 16px Arial,sans-serif;display:inline-block}
