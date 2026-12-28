@@ -531,6 +531,8 @@ let smokePage = null;   // (for the failure report at the end)
     // A trainer's library case opens editable (Save goes to the library).
     await admin.evaluate(() => { openMockCase('MC-01', { silent: true }); showTab('notes'); }); await admin.waitForTimeout(400);
     if (await admin.evaluate(() => mockIsViewOnly() || !mockIsLibraryEdit())) fail('a trainer\'s library case did not open editable');
+    // A trainer's sidebar says Trainer, not a Batch ID (theirs is only the day they first signed in, and read like a trainee's).
+    { const tag = await admin.textContent('#session-footer .session-user-tag'); if (!/Role\s*Trainer/.test(tag) || /Batch ID/.test(tag)) fail(`a trainer's sidebar doesn't say Trainer: "${tag}"`); }
     // Trainee view: the trainer sees the site the way trainees do, then goes back. A note typed
     // on a library case (their own notes, view only there) just before switching back is saved, not lost to the reload.
     await Promise.all([admin.waitForNavigation({ waitUntil: 'load' }), admin.click('#session-footer button:has-text("Trainee view")')]);
