@@ -7183,7 +7183,7 @@ const MOCK_CASES = [
                 },
                 {
                     "cat": "Bills",
-                    "summary": "Midtown Physical Therapy: itemized statement as of 09/01/2026, DOS 02/09/2026 – 07/30/2026. Balance shown: $ 2,030.00."
+                    "summary": "Midtown Physical Therapy: itemized statement as of 09/04/2026, DOS 02/09/2026 – 07/30/2026. Balance shown: $ 2,030.00."
                 },
                 {
                     "cat": "Invoices",
@@ -7339,7 +7339,7 @@ const MOCK_CASES = [
         },
         {
             "cat": "Bills",
-            "summary": "Midtown Physical Therapy: itemized statement as of 09/01/2026, DOS 02/09/2026 – 07/30/2026. Balance shown: $ 2,030.00.",
+            "summary": "Midtown Physical Therapy: itemized statement as of 09/04/2026, DOS 02/09/2026 – 07/30/2026. Balance shown: $ 2,030.00.",
             "lines": [
                 { "date": "02/09/2026", "code": "97163", "desc": "Physical therapy evaluation", "charge": 250 },
                 { "date": "02/11/2026", "code": "97110", "desc": "Therapeutic exercise", "charge": 160 },
