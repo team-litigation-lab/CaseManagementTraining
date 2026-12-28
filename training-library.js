@@ -190,21 +190,13 @@
         return bits.filter(Boolean).join(' | ');
     };
     const _idx = {};
-    // Numbers match on their digits, so a case number works however it's typed
-    // ("LSH-2026-MVA-901379", "lsh 2026 mva 901379", "MVA901379", "901379").
-    // One value at a time: the digits of a whole file run together made numbers that aren't on it (a plate
-    // "RKT-4471" found a policy "KM-4471902"; "9026" found "…2026 | 9…"), so a conflict check on someone
-    // with no file here came back with files. A number typed with letters matches a value with those letters.
+    // How a typed search meets a file (case-search.js): field by field, words from the start of a word, dates as
+    // dates, numbers on their digits one value at a time.
+    const { prepFields, fieldsMatch } = window.LSHCaseSearch;
     const _fields = {};
+    const fileFields = (c) => _fields[c.id] || (_fields[c.id] = prepFields((_idx[c.id] || (_idx[c.id] = searchText(c))).split(' | ')));
     function mockMatches(c, query) {
-        const q = norm(query); if (!q) return true;
-        const text = _idx[c.id] || (_idx[c.id] = searchText(c));
-        const t = norm(text);
-        if (q.split(' ').every(w => t.includes(w))) return true;
-        const digits = q.replace(/\D/g, ''); if (digits.length < 4) return false;
-        const alnum = (s) => String(s).toUpperCase().replace(/[^A-Z0-9]/g, ''), withLetters = /[a-z]/.test(q) ? alnum(q) : '';
-        const fields = _fields[c.id] || (_fields[c.id] = text.split(' | ').map(f => ({ d: f.replace(/\D/g, ''), a: alnum(f) })));
-        return fields.some(f => withLetters ? f.a.includes(withLetters) : f.d.includes(digits));
+        return fieldsMatch(fileFields(c), query);
     }
     // Names as they sound. On the phone a receptionist types what they hear: "Brittani" or "Britney" for
     // Brittany, "Kirkoobree" for Kirkcudbright. A name word matches when it is a letter or two off (by its
@@ -257,11 +249,13 @@
     function mockSoundsLike(c, query) {
         const words = norm(query).split(' ').filter(Boolean);
         if (!words.length) return false;
-        const t = norm(_idx[c.id] || (_idx[c.id] = searchText(c))), names = nameWords(c);
+        const names = nameWords(c);
+        // a word with digits (a DOB, a phone) must be on the file as it is; a word without must start, or sound like, a
+        // word of the client's or their contact's name (not any word on the file: "Bell" is not "Bella Cucina")
         return words.every(raw => {
-            if (t.includes(raw)) return true;
+            if (/\d/.test(raw)) return mockMatches(c, raw);
             const w = raw.replace(/[^a-z]/g, '');
-            return !/\d/.test(raw) && w.length >= 3 && names.some(n => soundsLike(w, n));
+            return w.length >= 3 && names.some(n => n.startsWith(w) || soundsLike(w, n));
         });
     }
     // Exact matches first, then the files with a name that sounds like what was typed.
@@ -1420,6 +1414,12 @@
             return r;
         };
     }
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeCallsPanel(); closeTrainingLibrary(); } });
+    // Escape closes the calls panel or the Training Library only when it is the window in front (top-layer.js)
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        const top = typeof lshEscapeTop === 'function' ? lshEscapeTop() : null;
+        if (top && top.id === 'mock-calls-panel') closeCallsPanel();
+        else if (top && top.id === 'library-modal') closeTrainingLibrary();
+    });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buildUI); else buildUI();
 })();

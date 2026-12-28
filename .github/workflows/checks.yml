@@ -32,6 +32,8 @@ jobs:
         run: node .github/scripts/private-files.mjs
       - name: Training Library cases and Front Desk Drill calls are consistent
         run: node .github/scripts/check-data.mjs
+      - name: The case search matches words from their start in one field, dates as dates and numbers one value at a time ("Marcus Bell" is not "Bella Cucina"; "2/6/2026" is not 04/26/2026)
+        run: node .github/scripts/case-search.mjs
       - name: Training Library numbers MC-100 and on work everywhere a number is taken (no MC-\d{2} limits)
         run: node .github/scripts/library-ids.mjs
       - name: tailwind.css has every Tailwind class the page uses (rebuild with node .github/scripts/tailwind.mjs --write)
@@ -132,6 +134,10 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/trainee-cases.cjs
+      - name: Escape closes only the window in front (the read-only case view, not the Case Library behind it; the Call Simulator panel) and Ctrl+K's search opens in front of New Intake
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/escape-top.cjs
       - name: Case editor sections (keyed saves, new tabs, reorder, drop, task accept)
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules

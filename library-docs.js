@@ -80,6 +80,8 @@
     const PAYER_TYPES = /HI Subro|ERISA|Medicare|Medicaid|Workers|Health/i;
     const pip = (c) => (c.pipum || []).find(p => /PIP|Med ?Pay/i.test(p.type)) || null;
     const caseWord = (c) => ({ MVA: 'motor vehicle collision', 'Slip and Fall': 'slip and fall', 'Premises Liability': 'premises incident', 'Dog Bite': 'dog bite', 'Medical Malpractice': 'medical care' }[c.caseType] || 'incident');
+    // A property-damage-only file (MC-53: a parked, unoccupied car, no injury claim): its papers speak of the vehicle, not injuries.
+    const pdOnly = (c) => { const i = c.injury || {}; return !!c.pdClaim && /^\s*no injury\b|property damage only|no injury claim/i.test(`${i.primary || ''} ${i.details || ''}`); };
     const parties = (c) => (c.parties || []);
 
     // What the file says this provider was paid, and by whom: the health plan's (or Medicare's, Medicaid's, the comp
@@ -196,13 +198,23 @@
         } else if (rate) fee = table(['Stage of the claim', 'Attorney\'s fee'], [{ cells: ['All stages', `<b>${esc(rate)}</b> of the gross recovery`] }]);
         else fee = p('<b>Attorney\'s fee:</b> a contingency fee, a percentage of the gross recovery, as set in the fee schedule the Client signed. No recovery, no fee.');
         const special = sentences(s).filter(x => !/attorney fee|percentage of the gross recovery/i.test(x));
+        // the claim follows the file: injuries, or (a property-damage-only file) the vehicle
+        const pd = pdOnly(c), cw = esc(caseWord(c)), dol = esc(c.dateOfLoss);
+        const claim = pd ? `Property damage to the Client's vehicle from the ${caseWord(c)} of ${c.dateOfLoss} (no injury claim)` : `Injuries from the ${caseWord(c)} of ${c.dateOfLoss}`;
+        const represent = pd
+            ? `The Client retains <b>${esc(f.name)}</b> to represent the Client on the claim for property damage to the Client's vehicle (repair or total-loss value, towing and storage, and rental or loss of use) arising from the ${cw} of <b>${dol}</b>. The Client reports no injury from it; a personal injury claim is not part of this agreement unless it is amended in writing.`
+            : `The Client retains <b>${esc(f.name)}</b> to represent the Client on all claims for personal injury arising from the ${cw} of <b>${dol}</b>.`;
+        const liens = pd ? 'Case costs the firm advances are repaid from the recovery and listed on the closing statement. A lienholder\'s payoff on the vehicle and other claims against the recovery are paid from the Client\'s share, as shown on the closing statement the Client approves and signs.'
+            : 'Case costs the firm advances are repaid from the recovery and listed on the closing statement. Medical bills, liens and other claims against the recovery are paid from the Client\'s share, as shown on the closing statement the Client approves and signs.';
+        const authority = pd ? 'The Client authorizes the firm to obtain the police report, repair estimates, photos, valuation, towing, storage and rental records, to negotiate, and to communicate with insurers, the repair shop and the lienholder. No settlement is made without the Client\'s consent.'
+            : 'The Client authorizes the firm to obtain medical records and bills, to negotiate, and to communicate with insurers and lien holders. No settlement is made without the Client\'s consent.';
         return `${firmHead()}${title('Contingency Fee Agreement', 'Retainer and authority to represent')}
-            ${kv([['Client', c.client.name], ['Address', c.client.address], ['Date of birth', c.client.dob], ['Claim', `Injuries from the ${caseWord(c)} of ${c.dateOfLoss}`], ['Attorney', c.attorney], ['Firm file', c.caseNumber], [/not (yet )?signed/i.test(s) ? 'Sent for signature' : 'Date signed', date]])}
-            ${h('1. Representation')}${p(`The Client retains <b>${esc(f.name)}</b> to represent the Client on all claims for personal injury arising from the ${esc(caseWord(c))} of <b>${esc(c.dateOfLoss)}</b>.`)}
+            ${kv([['Client', c.client.name], ['Address', c.client.address], ['Date of birth', c.client.dob], ['Claim', claim], ['Attorney', c.attorney], ['Firm file', c.caseNumber], [/not (yet )?signed/i.test(s) ? 'Sent for signature' : 'Date signed', date]])}
+            ${h('1. Representation')}${p(represent)}
             ${h('2. Attorney\'s fee')}${fee}
             ${p('The fee is figured on the gross recovery (every settlement or award, before costs and liens). If there is no recovery, no fee is owed.')}
-            ${h('3. Costs and liens')}${p('Case costs the firm advances are repaid from the recovery and listed on the closing statement. Medical bills, liens and other claims against the recovery are paid from the Client\'s share, as shown on the closing statement the Client approves and signs.')}
-            ${h('4. Authority')}${p('The Client authorizes the firm to obtain medical records and bills, to negotiate, and to communicate with insurers and lien holders. No settlement is made without the Client\'s consent.')}
+            ${h('3. Costs and liens')}${p(liens)}
+            ${h('4. Authority')}${p(authority)}
             ${special.length ? h('Special provisions on file') + '<ul class="ld-ul">' + special.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>' : ''}
             <div class="ld-sigs">${sig(signer[1] || c.client.name, signer[1] ? 'For the Client' + (signer[2] ? ', as ' + signer[2] : '') : 'Client', /not (yet )?signed|sent by e-sign/i.test(s) ? false : true, /not (yet )?signed/i.test(s) ? '' : date)}${sig(c.attorney, f.name, !/not (yet )?signed/i.test(s), /not (yet )?signed/i.test(s) ? '' : date)}</div>`;
     };

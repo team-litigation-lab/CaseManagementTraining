@@ -8,14 +8,16 @@
 // checks every one of them in the data itself, with the addresses and every adjuster's and attorney's name
 // (a search for those words, any order, anywhere on a file, also meets unrelated files: "47 Fenwick St" finds
 // an adjuster named Fenwick, so the data check is the one that decides them).
-// The only file let through is the one check-data.mjs lists as PENDING (generated from another course, so
-// renamed only with the owner's say): MC-77, the Med Sum & Demand course's client Dana Whitfield.
+// The only files let through are the ones check-data.mjs lists as PENDING (generated from another course, so
+// renamed only with the owner's say): MC-77, the Med Sum & Demand course's client Dana Whitfield, and MC-65, whose
+// insured is a Marcus Bell. "Marcus Bell", "Birch Ave" and the DOL unpadded ("2/6/2026") are searched too: the search
+// used to match the middle of a word, words in different fields and dates on their digits (case-search.js).
 // Usage: node .github/scripts/conflict-check-clear.cjs   (from the repository root; needs playwright)
 const { chromium } = require('playwright');
 const http = require('http'); const fs = require('fs'); const path = require('path');
 const ROOT = process.cwd();
 const J = JSON.parse(fs.readFileSync(path.join(ROOT, '.github/scripts/fixtures/john-doe-file.json'), 'utf8'));
-const PENDING = { 'Dana Whitfield': ['MC-77'], 'Whitfield Dana': ['MC-77'], 'Whitfield': ['MC-77'] };
+const PENDING = { 'Dana Whitfield': ['MC-77'], 'Whitfield Dana': ['MC-77'], 'Whitfield': ['MC-77'], 'Marcus Bell': ['MC-65'] };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png' };
 const server = http.createServer((req, res) => {
     let f = path.join(ROOT, decodeURIComponent(new URL(req.url, 'http://x').pathname)); if (f.endsWith('/')) f += 'index.html';
@@ -28,7 +30,12 @@ const QUERIES = [
     ...J.people.parties.concat('Dana Whitfield').flatMap(n => { const w = n.split(' '); return [n, `${w.slice(1).join(' ')} ${w[0]}`]; }),
     'Whitfield',
     ...J.dobs, ...J.phones, ...J.emails, ...J.plates, ...J.vins, ...J.licences, ...J.policies, ...J.claims, ...J.reports,
-    J.crash.dol, `${J.crash.dol} ${J.crash.streets[0]}`
+    J.crash.dol, `${J.crash.dol} ${J.crash.streets[0]}`,
+    // the search matches words from their start, in one field, and dates as dates: "Marcus Bell" (Harbor Point's adjuster
+    // on John's file) found MC-09 by "Bella Cucina" and its attorney Marcus Reyes, "Birch Ave" found "Birchwood" and
+    // "gave", and "2/6/2026" (the DOL unpadded) found 04/26/2026 by its digits run together. Only MC-65's insured, a
+    // Marcus Bell (PENDING in check-data.mjs), is let through.
+    'Marcus Bell', ...J.crash.streets, J.crash.dol.replace(/(^|\/)0/g, '$1')
 ];
 
 (async () => {

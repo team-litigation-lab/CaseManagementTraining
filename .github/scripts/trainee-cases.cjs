@@ -9,7 +9,8 @@
 // the Case Library window on the 👥 Trainee cases tab; each trainee's cases are under their name and Batch ID, the trainee
 // with the newest activity first, with counts; the trainers' own cases aren't listed; the library-file case is tagged with its
 // file; the search (trainee, client, Case ID) and the Batch chips filter it; 👁 View opens the case read-only in the
-// case-logs-view-modal, in front of the window, with no case loaded into the editor and nothing saved; ✏ Open in editor asks
+// case-logs-view-modal, in front of the window, with no case loaded into the editor and nothing saved, and closing it (Close or
+// Escape) goes back to the trainee list, not the editor; ✏ Open in editor asks
 // first (cancelled: nothing opens).
 // Checks (browser, as a trainee, and in a trainer's Trainee view): no 👥 Trainee Cases button, no tab, and
 // openTraineeCases() / openCaseLibrary('trainees') never show it.
@@ -197,6 +198,23 @@ const PEOPLE = {
         if (editorAfter !== editorBefore || editorAfter === tiaCase.id) fail(`👁 View loaded the case into the editor (currentCaseId ${editorAfter})`);
         if (!log.opened.includes(tiaCase.id)) fail('👁 View didn\'t ask for the case');
         await page.click('#case-logs-view-modal button:has-text("Close")');
+        // closing the view (Close, or Escape: only the window in front) goes back to the trainee list, not the editor
+        const backToList = () => page.evaluate(() => ({ view: document.getElementById('case-logs-view-modal').classList.contains('open'), lib: document.getElementById('case-library-modal').classList.contains('open'), list: !!document.getElementById('tc-list'), front: document.getElementById('case-logs-view-modal').classList.contains('tc-front') }));
+        let back = await backToList();
+        if (back.view || !back.lib || !back.list || back.front) fail(`Close on the read-only view should go back to the trainee list: ${JSON.stringify(back)}`);
+        await page.click(`#tc-list [data-tc-case="${tiaCase.id}"] button:has-text("View")`);
+        await page.waitForFunction(() => document.getElementById('case-logs-view-modal').classList.contains('open'), null, { timeout: 5000 }).catch(() => fail('👁 View didn\'t open a second time'));
+        await page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
+        await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+        back = await backToList();
+        if (back.view || !back.lib || !back.list) fail(`Escape on the read-only view should close it only and leave the trainee list: ${JSON.stringify(back)}`);
+        // and even with the Case Library window closed behind it, closing the view goes back to the list
+        await page.click(`#tc-list [data-tc-case="${tiaCase.id}"] button:has-text("View")`);
+        await page.waitForFunction(() => document.getElementById('case-logs-view-modal').classList.contains('open'), null, { timeout: 5000 }).catch(() => {});
+        await page.evaluate(() => closeCaseLibrary());
+        await page.click('#case-logs-view-modal button:has-text("Close")');
+        back = await backToList();
+        if (back.view || !back.lib || !back.list) fail(`closing the read-only view should reopen the trainee list: ${JSON.stringify(back)}`);
         // ✏ Open in editor asks first; cancelled, nothing opens
         const asked = log.opened.length;
         await page.click(`#tc-list [data-tc-case="${benCase.id}"] button:has-text("Open in editor")`);

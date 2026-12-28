@@ -376,6 +376,13 @@
     // case moves over while the panel is open, so both are in view: body.fdd-open, fitCase.)
     window.fddMinimize = function () { $id('fdd-panel').classList.remove('open'); document.body.classList.remove('fdd-open'); fitCase(); $id('fdd-mini').style.display = 'block'; };
     window.fddRestore = function () { $id('fdd-panel').classList.add('open'); document.body.classList.add('fdd-open'); fitCase(); $id('fdd-mini').style.display = 'none'; $id('fdd-mini').textContent = '📞 Back to the call'; };
+    // Escape, when the panel is the window in front (top-layer.js): during a call it steps aside (📞 Back to the call
+    // brings it back, the call goes on); otherwise it closes.
+    document.addEventListener('keydown', (e) => {
+        const p = $id('fdd-panel');
+        if (e.key !== 'Escape' || !p || !p.classList.contains('open') || typeof lshEscapeTop !== 'function' || lshEscapeTop() !== p) return;
+        if ((D && screen === 'call') || (P && (screen === 'practice' || screen === 'pcwrap'))) window.fddMinimize(); else window.fddClose();
+    });
     // While the panel is open (body.fdd-open) the case moves over beside it on a wide screen, the sidebar stepping
     // aside and the case shown a little smaller when there isn't room (case-fit.js); hiding or closing the panel
     // puts it all back.
