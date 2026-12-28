@@ -8,7 +8,8 @@
 //     every amount, every date (MM/DD/YYYY), every claim, report or file number;
 //   - a bill's lines total its balance (charges less payments and credits), and that balance is the one the summary
 //     shows; a provider ledger's and a cost ledger's lines add up to their totals; a lien letter carries the lien's
-//     file number, the client's name, DOB and DOL; the open file's retainer shows both tiers;
+//     file number, the client's name, DOB and DOL; the open file's retainer shows both tiers; a retainer is for the injury
+//     claims, or on a property-damage-only file (MC-53) for the vehicle, with no injury wording;
 //   - a row with itemized `lines` (mock-cases.js): its lines (less its `payments`) total the summary's balance or lien
 //     amount, and the document, in the file as it is and in every start state, shows every line;
 //   - every billing error the trainer key plants is on its document, unmarked (PLANTED below): the duplicate line twice,
@@ -148,6 +149,12 @@ const modalText = (pg) => pg.evaluate(() => { const m = document.querySelector('
                         else for (const want of [l.file, cc.client.name, cc.client.dob, cc.dateOfLoss]) if (want && !text.includes(want)) out.problems.push(`${where}: the letter lacks ${want}`);
                     }
                     if (/one tier before suit and a higher tier/.test(d.summary) && !(/33⅓%/.test(text) && /40%/.test(text))) out.problems.push(`${where}: the open file's retainer doesn't show both tiers`);
+                    // the retainer's claim follows the file: a property-damage-only file (MC-53: a parked, unoccupied car) is not an injury claim
+                    if (/Contingency Fee Agreement/i.test(text)) {
+                        const pdOnly = /^\s*no injury/i.test((cc.injury || {}).primary || '');
+                        if (pdOnly && (/Injuries from|claims for personal injury|medical records and bills/i.test(text) || !/Property damage to the Client's vehicle/.test(text))) out.problems.push(`${where}: a property-damage-only file's retainer speaks of injuries`);
+                        if (!pdOnly && !/claims for personal injury/.test(text)) out.problems.push(`${where}: an injury file's retainer doesn't say it is for the personal injury claims`);
+                    }
                 });
             });
         });
