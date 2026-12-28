@@ -128,6 +128,10 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/admin-ticket.cjs
+      - name: 👥 Trainee Cases (a trainer sees each trainee's saved cases by name and batch and opens one read-only; trainees see only their own)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/trainee-cases.cjs
       - name: Case editor sections (keyed saves, new tabs, reorder, drop, task accept)
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
