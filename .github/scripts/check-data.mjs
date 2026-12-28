@@ -26,7 +26,8 @@
 //     case type, a year no earlier than the DOL, and a number in the 9xxxxx range
 //     the server's counter never reaches), or a drill caller quotes a case number
 //     that isn't their file's;
-//   - a Training Library file (or a drill call, a crash photo or an ID photo) names one
+//   - a Training Library file (or a drill call, a Call Simulator call or case summary in
+//     call-packs.js, a crash photo or an ID photo) names one
 //     of the people on the Case Management course's own file, John Doe v. Robert
 //     Smith: the course's Day 1 conflict check on them has to come back clear;
 //   - a Training Library file shares anything else that conflict check finds a file by with
@@ -284,10 +285,26 @@ for (const [id, cr] of Object.entries(CRASH)) {
     const street = (s) => ' ' + String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/\b(road|lane|street|avenue|court|drive|boulevard)\b/g, m => STREET[m]).trim() + ' ';
     const phoneDigits = (s) => (String(s).match(/\(?\b\d{3}\)?[\s.-]*\d{3}[\s.-]*\d{4}\b/g) || []).map(p => p.replace(/\D/g, ''));
     const NUMBERS = [['plate', J.plates], ['VIN', J.vins], ['driver\'s licence', J.licences], ['policy / member number', J.policies], ['claim number', J.claims], ['report / case number', J.reports]];
+    // The Call Simulator (call-packs.js) too: its program case summaries (CASES) and every call, each with the Training
+    // Library file it is about (docOf: the file with its claim or bill), so a practice call can't put one of John Doe's
+    // people or numbers back in front of trainees. Its CM case summary was John Doe v. Apex Delivery Services (the course's
+    // archived file) with a Jane Doe, a Marcus Bell and a Robert W. Smith in it; it is now Theo Halloran v. Dunmore Parcel
+    // Services. A call is let through only as PENDING_CALLS says.
+    const packCtx = { window: {} };
+    vm.createContext(packCtx);
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'call-packs.js'), 'utf8'), packCtx);
+    const K = packCtx.window.CALL_PACKS || {};
+    if (!(K.CALLS || []).length || !Object.keys(K.CASES || {}).length) bad('Could not read CALLS / CASES from call-packs.js; update check-data.mjs');
+    // A call another course generates, like MC-65 above: the Lien Negotiator call on MC-62 (Brightcare's billing rep)
+    // comes from the same Closing Specialist / Lien Negotiator material as MC-65's insured.
+    const PENDING_CALLS = { 'call:ln_neg_janedoe': ['Marcus Bell'] };
+    Object.assign(PENDING, PENDING_CALLS);
     const sources = [
         ...MOCK_CASES.map(c => [c.id, c.id, c]),
         ...DRILL_CALLS.map(d => [`drill call ${d.id}`, d.mock, d]),
-        ...Object.entries(CRASH).map(([id, cr]) => [`case-photos.js CRASH ${id}`, id, cr])
+        ...Object.entries(CRASH).map(([id, cr]) => [`case-photos.js CRASH ${id}`, id, cr]),
+        ...Object.entries(K.CASES || {}).map(([k, v]) => [`call-packs.js CASES.${k}`, `case:${k}`, v]),
+        ...(K.CALLS || []).map(c => [`call-packs.js call ${c.id}`, `call:${c.id}`, { call: c, doc: K.docOf(c) }])
     ];
     for (const [where, file, obj] of sources) {
         const text = JSON.stringify(obj), A = alnum(text), S = street(text), phones = phoneDigits(text);
