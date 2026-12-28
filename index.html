@@ -46,7 +46,7 @@
                  3. #sb-work: New Intake, the Call Simulator (front-desk-drill.js adds it after New Intake), the Attorney's Calendar
                  Download Case Summary, Main Portal and My Dashboard are at the top right (#top-actions); the date and time
                  are in the strip beside the announcement (#classification-bar .clock-widget); the billable timer is at the top of #sb-work (time-tracker.js).
-                 4. #sb-trainer (Admins only): Training Library, Intake Folder, Firm Calendar
+                 4. #sb-trainer (Admins only): Training Library, Intake Folder, Trainee Cases, Firm Calendar
                  The open case's own actions (Close, Archive, Discard, Save, Update) are in the bar at the bottom of
                  the case (#case-actions-bar), with ✕ at its top right. -->
             <div id="sb-program" class="sb-group"></div>
@@ -67,7 +67,7 @@
             </div>
             <div id="sb-trainer" class="sb-group">
                 <p class="sb-head">Trainer tools</p>
-                <!-- training-library.js and intake-folder.js add their buttons above the Firm Calendar's -->
+                <!-- training-library.js, intake-folder.js and trainee-cases.js add their buttons above the Firm Calendar's -->
                 <button id="fc-open-btn" onclick="openFirmCalendar()" class="w-full border border-orange-500 text-orange-400 py-2 rounded-lg text-[10px] font-bold uppercase hover:bg-slate-900 mb-2">📅 Firm Calendar</button>
             </div>
         </div>
@@ -992,6 +992,7 @@
     <script src="front-desk-drill.js"></script>
     <script src="case-library.js"></script>
     <script src="intake-folder.js"></script>
+    <script src="trainee-cases.js"></script>
     <!-- 📇 Contacts: the small Search contacts bar under the case header's Search cases pops up a contact's card
          (medical providers, adjusters, opposing counsel, clients, others in the case files) -->
     <script src="connected-cases.js"></script>

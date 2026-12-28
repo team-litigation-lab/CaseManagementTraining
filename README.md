@@ -894,6 +894,16 @@ Code: `saveOnInterruption()`, `autoSaveProgress()`, `caseSig()`, `persistCurrent
 - The server allows the delete for an Admin or the case's owner (`/api/case-repository` DELETE). A case it refuses stays in the list, with the reason.
 - Code: "Case Logs" in `app.js`.
 
+## 👥 Trainee Cases (trainers see their trainees' cases)
+
+Admins open it from the sidebar's Trainer tools (**👥 Trainee Cases**, with the number of trainees' cases); it is a tab of the Case Library window. Trainees, and a trainer's Trainee view, never get the button or the tab.
+- **Every case a trainee has saved**, drafts included, grouped by trainee (name and Batch ID), the trainee with the newest activity first, with a count per trainee (cases, saved, drafts). Each case shows its Case ID, client, type and phase, DRAFT or SAVED, and when it was last updated. A trainer's own cases and other trainers' aren't listed.
+- **A trainee's case on a Training Library file** (their own case for that file, `?library=MC-xx`) is their work, so it is listed too, tagged **TRAINING LIBRARY · MC-xx**.
+- **Search** (trainee, batch, client, Case ID, library file) and **Batch** chips filter the list.
+- **👁 View** opens the case read-only (the same view as Case Logs' View Full Case), so nothing can be changed by accident. **✏ Open in editor** asks first, then opens it in the editor: what the trainer saves goes into the trainee's case, which stays theirs (the server never changes a case's owner), and every save is kept in its versions.
+- No new endpoint: `/api/case-repository` already sends an Admin every case (a trainee still gets only their own), and `/api/users` (Admins only) gives the names and batches.
+- Code: `trainee-cases.js` (and its tab in `case-library.js`). Test: `.github/scripts/trainee-cases.cjs`.
+
 ## 📥 Intake folder (automatically checked and reviewed)
 
 A separate folder in the Case Repository for **intake files**, kept apart from the case files. Admins open it from the sidebar's Trainer tools (**📥 Intake Folder**). Anyone can open it from the Case Library window's **📥 Intake folder** tab, or with a course link ending `?intake=1`. Trainees see only their own intake files; Admins see every trainee's, with the trainee's name on each. Code: `intake-folder.js`, `functions/_intake.js` (checklist), `functions/_intake-review.js` (review), `/api/intake-files`.

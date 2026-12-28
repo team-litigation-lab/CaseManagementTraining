@@ -396,7 +396,7 @@ let smokePage = null;   // (for the failure report at the end)
     const side = await page.evaluate(() => ({
         groups: [...document.querySelectorAll('#sidebar-actions > .sb-group')].filter(g => g.offsetParent).map(g => g.id),
         work: [...document.querySelectorAll('#sb-work > *')].filter(e => e.offsetParent).map(e => e.id),
-        hidden: ['cl-updates-btn', 'intake-open-btn', 'fc-open-btn', 'lib-open-btn', 'cl-open-btn'].filter(id => (document.getElementById(id) || {}).offsetParent),
+        hidden: ['cl-updates-btn', 'intake-open-btn', 'tc-open-btn', 'fc-open-btn', 'lib-open-btn', 'cl-open-btn'].filter(id => (document.getElementById(id) || {}).offsetParent),
         oldButtons: [...document.querySelectorAll('#sidebar-actions button')].filter(b => /save case|archive|update saved|close case/i.test(b.textContent)).length,
         bar: [...document.querySelectorAll('#case-actions-bar button')].filter(b => b.offsetParent).map(b => b.textContent.trim()),
         x: !!(document.getElementById('case-close-x') || {}).offsetParent }));
@@ -520,7 +520,7 @@ let smokePage = null;   // (for the failure report at the end)
     const tools = await admin.evaluate(() => ({ updates: !!(document.getElementById('cl-updates-btn') || {}).offsetParent,
         tools: [...document.querySelectorAll('#sb-trainer > button')].filter(b => b.offsetParent).map(b => b.id) }));
     const work = await admin.evaluate(() => [...document.querySelectorAll('#sb-work > *')].filter(e => e.offsetParent).map(e => e.id));
-    if (!tools.updates || tools.tools.join() !== 'lib-open-btn,intake-open-btn,fc-open-btn') fail(`an Admin's sidebar is missing Latest Updates or Trainer tools: ${JSON.stringify(tools)}`);
+    if (!tools.updates || tools.tools.join() !== 'lib-open-btn,intake-open-btn,tc-open-btn,fc-open-btn') fail(`an Admin's sidebar is missing Latest Updates or Trainer tools: ${JSON.stringify(tools)}`);
     if (work.join() !== 'tt-widget,nm-open-btn,fdd-open-btn,ac-open-btn' || (await admin.textContent('#fdd-open-btn')).trim() !== '📞 Call Simulator') fail(`an Admin's sidebar should have the ⏱ timer, New Intake, 📞 Call Simulator, then 🗓 Attorney's Calendar: ${work.join()}`);
     const adminTop = await admin.evaluate(() => [...document.querySelectorAll('#top-actions > *')].filter(e => e.offsetParent).map(e => e.id));
     if (adminTop.join() !== 'portal-home-btn,dash-open-btn') fail(`an Admin's bottom right should be Academy Index and My Dashboard (no Blueprint): ${adminTop.join()}`);
