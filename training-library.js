@@ -192,13 +192,19 @@
     const _idx = {};
     // Numbers match on their digits, so a case number works however it's typed
     // ("LSH-2026-MVA-901379", "lsh 2026 mva 901379", "MVA901379", "901379").
+    // One value at a time: the digits of a whole file run together made numbers that aren't on it (a plate
+    // "RKT-4471" found a policy "KM-4471902"; "9026" found "…2026 | 9…"), so a conflict check on someone
+    // with no file here came back with files. A number typed with letters matches a value with those letters.
+    const _fields = {};
     function mockMatches(c, query) {
         const q = norm(query); if (!q) return true;
         const text = _idx[c.id] || (_idx[c.id] = searchText(c));
         const t = norm(text);
         if (q.split(' ').every(w => t.includes(w))) return true;
-        const digits = q.replace(/\D/g, '');
-        return digits.length >= 4 && text.replace(/\D/g, '').includes(digits);
+        const digits = q.replace(/\D/g, ''); if (digits.length < 4) return false;
+        const alnum = (s) => String(s).toUpperCase().replace(/[^A-Z0-9]/g, ''), withLetters = /[a-z]/.test(q) ? alnum(q) : '';
+        const fields = _fields[c.id] || (_fields[c.id] = text.split(' | ').map(f => ({ d: f.replace(/\D/g, ''), a: alnum(f) })));
+        return fields.some(f => withLetters ? f.a.includes(withLetters) : f.d.includes(digits));
     }
     // Names as they sound. On the phone a receptionist types what they hear: "Brittani" or "Britney" for
     // Brittany, "Kirkoobree" for Kirkcudbright. A name word matches when it is a letter or two off (by its
@@ -1010,12 +1016,12 @@
         const c = findCase(id); if (!c || !facts) return;
         if (!originals[id]) { originals[id] = {}; Object.entries(FACT_PATHS).forEach(([k, p]) => { originals[id][k] = getPath(c, p); }); }
         Object.entries(FACT_PATHS).forEach(([k, p]) => { if (typeof facts[k] === 'string' && (k !== 'name' || facts[k].trim())) setPath(c, p, facts[k]); });
-        delete _idx[id]; delete _names[id];
+        delete _idx[id]; delete _fields[id]; delete _names[id];
     }
     function unpatchFacts(id) {
         const c = findCase(id), o = originals[id]; if (!c || !o) return;
         Object.entries(FACT_PATHS).forEach(([k, p]) => setPath(c, p, o[k]));
-        delete originals[id]; delete _idx[id]; delete _names[id];
+        delete originals[id]; delete _idx[id]; delete _fields[id]; delete _names[id];
     }
     // What the search and the library list use, read from the editor.
     function readFacts() {

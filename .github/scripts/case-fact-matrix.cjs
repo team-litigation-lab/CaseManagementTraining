@@ -1,4 +1,4 @@
-// The multi-party case fact matrix (MC-53, police report RPD-26-018842), in a browser.
+// The multi-party case fact matrix (MC-53, police report RPD-26-031596), in a browser.
 // This file is the one the class keys every practice activity to, so the facts on screen
 // have to be the report's, field for field. Checks:
 //   - the Parties Involved tab carries all three of the report's units, each with the
@@ -93,13 +93,13 @@ const MC = 'MC-53';
         }));
     });
     const WANT = [
-        { role: 'Client', name: 'Darius Thackeray', dob: '04/22/1982', sex: 'Male', street: '2214 Maple Hollow Rd', city: 'Riverton', stateZip: 'GA 30301',
-            ymm: '2019 Honda Civic LX', color: 'Blue', plate: 'PLV-9026', insurance: 'Bluewater Auto Insurance', damage: 'Left side disabling', tow: 'Riverton Towing' },
-        { role: 'At-Fault Driver', name: 'Elliot Kerrigan', phone: '(555) 010-6630', dob: '07/19/1979', sex: 'Male', dl: 'S530-4419-7731C',
-            street: '118 Larkspur Ln', city: 'Riverton', stateZip: 'GA 30301', ymm: '2017 Chevrolet Silverado 1500', color: 'Black', plate: 'RKT-4471',
+        { role: 'Client', name: 'Darius Thackeray', dob: '04/22/1982', sex: 'Male', street: '1386 Wren St', city: 'Riverton', stateZip: 'GA 30301',
+            ymm: '2018 Hyundai Elantra SEL', color: 'Blue', plate: 'PLV-6352', insurance: 'Bluewater Auto Insurance', damage: 'Left side disabling', tow: 'Riverton Towing' },
+        { role: 'At-Fault Driver', name: 'Elliot Kerrigan', phone: '(555) 010-6684', dob: '09/27/1976', sex: 'Male', dl: 'K261-5580-3394C',
+            street: '63 Thornbury Ct', city: 'Riverton', stateZip: 'GA 30301', ymm: '2018 Ram 1500', color: 'Black', plate: 'KZR-6158',
             insurance: 'Keystone Mutual Insurance', damage: 'Moderate front / front-right damage' },
-        { role: 'Other', name: 'Rafael Sorensen', phone: '(555) 010-5172', dob: '11/03/1988', sex: 'Male', dl: 'A417-2203-8851C',
-            street: '47 Fenwick St', city: 'Riverton', stateZip: 'GA 30301', ymm: '2021 Ford Escape', color: 'Silver', plate: 'HMV-2318',
+        { role: 'Other', name: 'Rafael Sorensen', phone: '(555) 010-5239', dob: '01/15/1990', sex: 'Male', dl: 'S612-7740-2195C',
+            street: '902 Alder Ridge Rd', city: 'Riverton', stateZip: 'GA 30301', ymm: '2020 Toyota RAV4', color: 'Silver', plate: 'TWB-5740',
             insurance: 'Harbor Point Insurance', damage: 'Right side disabling', tow: 'Eastline Auto Body', ems: 'Yes' }
     ];
     if (rows.length !== WANT.length) fail(`the Parties Involved tab has ${rows.length} rows, not the report's ${WANT.length} units: ${JSON.stringify(rows.map(r => r.name))}`);
@@ -119,7 +119,7 @@ const MC = 'MC-53';
         if (on.join() !== who) fail(`${carrier} is on ${on.join(', ') || 'no unit'} instead of ${who} alone`);
     });
     // the policy numbers, on the right rows
-    const policies = { 'KMI-PA-7731045': 'Elliot Kerrigan', 'HPA-4402917': 'Rafael Sorensen', 'BWA-209-66184': 'Darius Thackeray' };
+    const policies = { 'KMI-PA-6208417': 'Elliot Kerrigan', 'HPA-5139062': 'Rafael Sorensen', 'BWA-317-20958': 'Darius Thackeray' };
     Object.entries(policies).forEach(([policy, who]) => {
         const on = rows.filter(r => String(r.insurance || '').includes(policy)).map(r => r.name);
         if (on.join() !== who) fail(`policy ${policy} is on ${on.join(', ') || 'no unit'} instead of ${who} alone`);
@@ -147,17 +147,17 @@ const MC = 'MC-53';
             crit: (document.querySelector('#kx-critical [data-k="note"]') || {}).innerText || ''
         };
     });
-    if (file.report !== 'RPD-26-018842') fail(`the Police Report tab's report number is "${file.report}", not RPD-26-018842`);
+    if (file.report !== 'RPD-26-031596') fail(`the Police Report tab's report number is "${file.report}", not RPD-26-031596`);
     if (file.agency !== 'Riverton Police Department') fail(`the responding agency is "${file.agency}"`);
     if (!/#2274/.test(file.officer || '')) fail(`the reporting officer is "${file.officer}"`);
-    for (const want of ['02/06/2026', '07:10 AM', 'Maple Hollow Rd at Birch Ave', 'four-way stop', 'disregarded stop sign (Code 04)']) {
+    for (const want of ['03/13/2026', '05:40 PM', 'Corliss Ave at Wren St', 'four-way stop', 'disregarded stop sign (Code 04)']) {
         if (!String(file.police || '').includes(want)) fail(`the Police Report tab doesn't carry "${want}"`);
     }
-    if (file.bi !== 'Keystone Mutual Insurance' || file.biPolicy !== 'KMI-PA-7731045') fail(`the BI policy is ${file.bi} / ${file.biPolicy}, not Keystone Mutual / KMI-PA-7731045`);
+    if (file.bi !== 'Keystone Mutual Insurance' || file.biPolicy !== 'KMI-PA-6208417') fail(`the BI policy is ${file.bi} / ${file.biPolicy}, not Keystone Mutual / KMI-PA-6208417`);
     if (!/per accident/i.test(file.biLimits || '')) fail(`the BI limits don't say they are per accident: "${file.biLimits}"`);
-    if (file.pipum !== 'Bluewater Auto Insurance' || file.pipumPolicy !== 'BWA-209-66184') fail(`the client's own policy is ${file.pipum} / ${file.pipumPolicy}, not Bluewater Auto / BWA-209-66184`);
+    if (file.pipum !== 'Bluewater Auto Insurance' || file.pipumPolicy !== 'BWA-317-20958') fail(`the client's own policy is ${file.pipum} / ${file.pipumPolicy}, not Bluewater Auto / BWA-317-20958`);
     if (file.pdCarrier !== 'Keystone Mutual Insurance') fail(`the property damage claim is against "${file.pdCarrier}", not Keystone Mutual Insurance`);
-    if (file.clientPlate !== 'PLV-9026') fail(`the client vehicle's plate on the Property Damage tab is "${file.clientPlate}", not PLV-9026`);
+    if (file.clientPlate !== 'PLV-6352') fail(`the client vehicle's plate on the Property Damage tab is "${file.clientPlate}", not PLV-6352`);
     for (const want of ['Rafael Sorensen', 'conflict check']) if (!file.crit.includes(want)) fail(`the critical note doesn't mention ${want}: "${file.crit}"`);
 
     // ---------- the ⚖ Practice brief: a trainee gets it; the trainer's key stays with Admins ----------
@@ -216,7 +216,7 @@ const MC = 'MC-53';
     await admin.close();
 
     await browser.close(); server.close();
-    console.log(`Checked ${MC} (RPD-26-018842): three units on the Parties Involved tab, the carriers on their own units, the police report, the practice brief and a trainee's saved work.`);
+    console.log(`Checked ${MC} (RPD-26-031596): three units on the Parties Involved tab, the carriers on their own units, the police report, the practice brief and a trainee's saved work.`);
     if (failures.length) { console.log(`\n${failures.length} failure(s):`); failures.forEach((f, i) => console.log(`${i + 1}. ${f}`)); process.exit(1); }
     console.log('Case fact matrix passed.');
 })().catch(e => { console.error(e); process.exit(1); });

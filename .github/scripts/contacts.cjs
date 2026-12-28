@@ -139,10 +139,10 @@ let base;
     await page.click('#ct-pop .ct-pop-x'); await page.waitForTimeout(100);
     if (await card(page)) fail('✕ didn\'t close the contact card');
     // a click on a match pops it up; a click outside closes
-    await type(page, 'dana whitfield');
-    await page.click('#ct-bar-results button:has(b:text-is("Dana Whitfield"))'); await page.waitForTimeout(200);
+    await type(page, 'lorraine pickett');
+    await page.click('#ct-bar-results button:has(b:text-is("Lorraine Pickett"))'); await page.waitForTimeout(200);
     c = await card(page);
-    if (!c || c.name !== 'Dana Whitfield' || !/Keystone Mutual Insurance/.test(c.title) || !/KM-26-118834/.test(c.text)) fail(`a click on a match should pop up its card: ${JSON.stringify(c && { name: c.name, title: c.title })}`);
+    if (!c || c.name !== 'Lorraine Pickett' || !/Keystone Mutual Insurance/.test(c.title) || !/KM-26-118834/.test(c.text)) fail(`a click on a match should pop up its card: ${JSON.stringify(c && { name: c.name, title: c.title })}`);
     // selecting text on the card and letting go outside it keeps the card
     const who = await page.locator('#ct-pop .ct-who b').boundingBox(), boxR = await page.locator('#ct-pop .ct-pop-box').boundingBox();
     await page.mouse.move(who.x + 2, who.y + who.height / 2); await page.mouse.down();
@@ -157,7 +157,7 @@ let base;
     // search by company, phone (any format), email, claim, client, case number
     const mc01 = CASES.find(x => x.id === 'MC-01');
     for (const [q, want] of [['Hendricks & Vale', 'Paul Hendricks'], ['5550103345', 'City Spine & Rehab'], ['555.010.3345', 'City Spine & Rehab'], ['frontdesk@cityspine', 'City Spine & Rehab'],
-        ['KM-26-118834', 'Dana Whitfield'], ['Linda Garcia', 'Linda Garcia'], [mc01.caseNumber, null]]) {
+        ['KM-26-118834', 'Lorraine Pickett'], ['Linda Garcia', 'Linda Garcia'], [mc01.caseNumber, null]]) {
         await type(page, q); l = await list(page);
         if (want ? !l.names.includes(want) : l.names.length < 3) fail(`searching "${q}" should list ${want || 'everyone on that case'}: ${l.names.join(', ')}`);
     }

@@ -140,9 +140,9 @@ function compare(what, got, want, where = '') {
 
     // 2. a Training Library file as a course opens it (its own rows, and the program picker above the editor)
     page = await open('?mock=MC-53&program=cm');
-    const mc = await check('MC-53 (Thackeray, RPD-26-018842)', page);
+    const mc = await check('MC-53 (Thackeray, RPD-26-031596)', page);
     const m = caseFields(mc.content);
-    if (m.clientName !== 'Darius Thackeray' || m.dateOfLoss !== '02/06/2026' || m.clientVehicle.plate !== 'PLV-9026' || m.biClaims[0].Carrier !== 'Keystone Mutual Insurance' || m.police.reportNumber !== 'RPD-26-018842') fail(`MC-53 should read as Darius Thackeray's file: ${JSON.stringify({ name: m.clientName, dol: m.dateOfLoss, plate: m.clientVehicle.plate, bi: m.biClaims[0], police: m.police.reportNumber })}`);
+    if (m.clientName !== 'Darius Thackeray' || m.dateOfLoss !== '03/13/2026' || m.clientVehicle.plate !== 'PLV-6352' || m.biClaims[0].Carrier !== 'Keystone Mutual Insurance' || m.police.reportNumber !== 'RPD-26-031596') fail(`MC-53 should read as Darius Thackeray's file: ${JSON.stringify({ name: m.clientName, dol: m.dateOfLoss, plate: m.clientVehicle.plate, bi: m.biClaims[0], police: m.police.reportNumber })}`);
     await page.close();
 
     // 3. a case saved before the keyed sections, opened in the editor
