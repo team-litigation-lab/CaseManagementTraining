@@ -58,11 +58,9 @@
         return mocks.concat(saved);
     }
     function savedMatches(f, q) {
-        const text = [f.name, f.ref, f.dol, f.phase].concat(isAdmin() ? [f.by] : []).join(' | ');
-        const t = norm(text);
-        if (q.split(' ').every(w => t.includes(w))) return true;
-        const digits = q.replace(/\D/g, '');
-        if (digits.length >= 4 && text.replace(/\D/g, '').includes(digits)) return true;
+        // field by field, words from the start of a word, dates as dates, numbers on their digits (training-library.js)
+        const fields = [f.name, f.ref, f.dol, f.phase].concat(isAdmin() ? [f.by] : []);
+        if (window.lshFieldsMatch && window.lshFieldsMatch(fields, q)) return true;
         // a client name spelled the way it sounds ("Brittani", "Lei Abot"), as for the library's files
         return !!(window.lshNameSoundsLike && window.lshNameSoundsLike(f.name, q));
     }
