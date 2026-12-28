@@ -14,6 +14,8 @@
 // first (cancelled: nothing opens).
 // Checks (browser, as a trainee, and in a trainer's Trainee view): no 👥 Trainee Cases button, no tab, and
 // openTraineeCases() / openCaseLibrary('trainees') never show it.
+// Checks (?traineeCase=<Case ID>, the course's link): a trainer lands on the tab searched to it and 👁 View of that case, the
+// parameter taken from the address; a trainee and the Trainee view see nothing.
 // Usage: node .github/scripts/trainee-cases.cjs   (from the repository root; needs `npm i playwright`, Node 22.13+)
 // SHOTS=/some/dir also saves screenshots of the panel at 1366×768.
 const { chromium } = require('playwright');
@@ -110,7 +112,7 @@ const PEOPLE = {
     await new Promise(res => server.listen(0, res));
     const base = `http://localhost:${server.address().port}/`;
     const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
-    async function open(who, { traineeView = false } = {}) {
+    async function open(who, { traineeView = false, query = '' } = {}) {
         const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } });
         const page = await ctx.newPage();
         const log = { opened: [], posts: 0 };
@@ -134,7 +136,7 @@ const PEOPLE = {
             return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true }) });
         });
         await page.addInitScript(([s, tv]) => { sessionStorage.setItem('LSH_SESSION_V1', JSON.stringify(s)); if (tv) sessionStorage.setItem('LSH_TRAINEE_VIEW_V1', '1'); }, [PEOPLE[who], traineeView]);
-        await page.goto(base, { waitUntil: 'load' });
+        await page.goto(base + query, { waitUntil: 'load' });
         await page.waitForTimeout(1200);
         return { page, ctx, log };
     }
@@ -222,6 +224,26 @@ const PEOPLE = {
         if (log.opened.length !== asked) fail('✏ Open in editor opened the case without asking (or after Cancel)');
         if (!(await page.isVisible('#case-library-modal'))) fail('cancelling ✏ Open in editor closed the window');
         if (log.posts) fail(`${log.posts} save(s) were sent while a trainer looked at trainees' cases`);
+        await ctx.close();
+    }
+    // ?traineeCase=<Case ID> (the course's 📄 Case Output Summary link): a trainer lands on the tab searched to it and 👁 View
+    // of that case; the address loses the parameter; a trainee and the Trainee view get nothing
+    {
+        const { page, ctx, log } = await open('trainer-ci', { query: '?traineeCase=' + encodeURIComponent(tiaCase.caseId) });
+        await page.waitForFunction(() => document.getElementById('case-logs-view-modal') && document.getElementById('case-logs-view-modal').classList.contains('open'), null, { timeout: 8000 })
+            .catch(() => fail('?traineeCase= didn\'t open the case in 👁 View for a trainer'));
+        if (!log.opened.includes(tiaCase.id)) fail(`?traineeCase= opened the wrong case: ${JSON.stringify(log.opened)}`);
+        const q = await page.inputValue('#tc-q').catch(() => null);
+        if (q !== tiaCase.caseId) fail(`?traineeCase= didn't search the Trainee cases tab to the Case ID: "${q}"`);
+        if (/traineeCase/.test(page.url())) fail(`the address keeps ?traineeCase= after it was used: ${page.url()}`);
+        if (log.posts) fail(`?traineeCase= sent ${log.posts} save(s)`);
+        await ctx.close();
+    }
+    for (const [who, opts, label] of [['tia', {}, 'a trainee'], ['trainer-ci', { traineeView: true }, 'a trainer\'s Trainee view']]) {
+        const { page, ctx, log } = await open(who, Object.assign({ query: '?traineeCase=' + encodeURIComponent(benCase.caseId) }, opts));
+        await page.waitForTimeout(600);
+        if (await page.isVisible('#tc-list') || await page.isVisible('#case-logs-view-modal.open')) fail(`${label}: ?traineeCase= showed a trainee's case`);
+        if (log.opened.includes(benCase.id)) fail(`${label}: ?traineeCase= asked for another trainee's case`);
         await ctx.close();
     }
     // a trainee, and the trainer's Trainee view: no button, no tab

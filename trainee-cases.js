@@ -21,6 +21,10 @@
    gives the names, batches and which accounts are trainers.
    Trainees, and a trainer's Trainee view, never get the button or
    the tab (isAdmin() reads the Trainee view as a trainee).
+   A link ?traineeCase=<Case ID> (the course's 📄 Case Output Summary)
+   opens the tab searched to that Case ID once the cases are loaded,
+   and 👁 View on it when exactly one case has that ID; for anyone
+   but a trainer it does nothing.
    ========================================================= */
 (function () {
     'use strict';
@@ -78,7 +82,7 @@
             T.users = map; T.error = ''; T.who = me();
         } catch (e) { T.error = e.message || 'Could not load the trainees.'; }
         T.loading = false;
-        paintButton(); repaint();
+        paintButton(); repaint(); deepLink();
     }
 
     // The trainees' cases, grouped: [{ username, name, batch, cases (newest first), last }], newest activity first.
@@ -238,7 +242,23 @@
         if (signedIn() && isAdmin() && !T.users && !T.error) loadUsers();
         paintButton();
         if (tabShowing()) paintList();
+        deepLink();
     };
+
+    // ?traineeCase=<Case ID>: open the tab searched to it once the cases and people are loaded (a trainer only), then
+    // 👁 View the case when one case has that ID. Taken from the address once used, so a reload doesn't open it again.
+    let wanted = (() => { try { return String(new URLSearchParams(location.search).get('traineeCase') || '').trim().slice(0, 64); } catch (e) { return ''; } })();
+    function deepLink() {
+        if (!wanted || !signedIn()) return;
+        if (!isAdmin()) { wanted = ''; return; }
+        if (!T.users || !repo().length || typeof openCaseLibrary !== 'function') return;
+        const id = wanted; wanted = '';
+        try { const u = new URL(location.href); u.searchParams.delete('traineeCase'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) { /* keep the address */ }
+        T.q = id; T.batch = '';
+        window.openTraineeCases();
+        const hits = repo().filter(c => String(c.caseId || '').toUpperCase() === id.toUpperCase());
+        if (hits.length === 1) setTimeout(() => window.tcView(hits[0].id), 50);
+    }
 
     function init() {
         T.acct = me();
