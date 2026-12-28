@@ -28,7 +28,11 @@
 //     that isn't their file's;
 //   - a Training Library file (or a drill call, a crash photo or an ID photo) names one
 //     of the people on the Case Management course's own file, John Doe v. Robert
-//     Smith: the course's Day 1 conflict check on them has to come back clear.
+//     Smith: the course's Day 1 conflict check on them has to come back clear;
+//   - a Training Library file shares anything else that conflict check finds a file by with
+//     John Doe's file (fixtures/john-doe-file.json): a party's DOB, address, phone, e-mail,
+//     plate, VIN, licence, policy, claim or report number, the name of an adjuster or an
+//     attorney on it, or the same date of loss at the same intersection.
 import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
@@ -256,6 +260,55 @@ for (const [id, cr] of Object.entries(CRASH)) {
     for (const d of DRILL_CALLS) { const m = JSON.stringify(d).match(COURSE_PEOPLE); if (m) bad(`drill call ${d.id}: names "${m[0]}", one of the people on the Case Management course's own file`); }
     for (const [id, cr] of Object.entries(CRASH)) { const m = JSON.stringify(cr).match(COURSE_PEOPLE); if (m) bad(`case-photos.js CRASH ${id}: names "${m[0]}", one of the people on the Case Management course's own file`); }
     for (const f of fs.readdirSync(path.join(ROOT, 'mock-id-photos'))) if (COURSE_PEOPLE.test(f.replace(/-/g, ' '))) bad(`mock-id-photos/${f}: named for one of the people on the Case Management course's own file`);
+}
+
+// Nor may a Training Library file share anything else the Conflict Check searches on with John Doe's file: a party's
+// date of birth, address, phone, e-mail, plate, VIN, licence, policy, claim or report number, the name of anybody on it
+// (the parties, the carriers' adjusters, the attorneys), or the same date of loss at the same intersection (the same
+// crash). MC-53 was John's crash under other names, every identifier the same, and was made a crash of its own.
+// The values are the CM course's, copied into fixtures/john-doe-file.json (it says where each comes from).
+{
+    const J = JSON.parse(fs.readFileSync(path.join(ROOT, '.github/scripts/fixtures/john-doe-file.json'), 'utf8'));
+    // Files another course generates, so their names can't change here alone (README: "change both together"): each
+    // waits on the owner's decision. MC-77's client and at-fault driver are the Med Sum & Demand course's class example
+    // (Dana Whitfield v. Grant Mercer, hard-coded in its lessons, documents and Practice Lab); MC-65's at-fault insured
+    // comes from the Closing Specialist course's js/ln-desk-cases.js. Nothing else is let through, and an entry here
+    // that no longer matches anything fails, so the list only shrinks.
+    const PENDING = { 'MC-77': ['Dana Whitfield', 'Grant Mercer'], 'MC-65': ['Marcus Bell'] };
+    const pendingSeen = new Set();
+    const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const nameRe = (full) => { const w = full.split(' '), f = esc(w[0]), l = esc(w.slice(1).join(' ')); return new RegExp(`\\b${f}\\b(\\s+\\w\\.?)?\\s+${l}\\b|\\b${l},\\s*${f}\\b|\\b${f}[._-]?${l}\\b`, 'i'); };
+    const NAMES = Object.entries(J.people).flatMap(([group, list]) => list.map(n => ({ n, group, re: nameRe(n) })));
+    const alnum = (s) => String(s).toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const STREET = { road: 'rd', lane: 'ln', street: 'st', avenue: 'ave', court: 'ct', drive: 'dr', boulevard: 'blvd' };
+    const street = (s) => ' ' + String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/\b(road|lane|street|avenue|court|drive|boulevard)\b/g, m => STREET[m]).trim() + ' ';
+    const phoneDigits = (s) => (String(s).match(/\(?\b\d{3}\)?[\s.-]*\d{3}[\s.-]*\d{4}\b/g) || []).map(p => p.replace(/\D/g, ''));
+    const NUMBERS = [['plate', J.plates], ['VIN', J.vins], ['driver\'s licence', J.licences], ['policy / member number', J.policies], ['claim number', J.claims], ['report / case number', J.reports]];
+    const sources = [
+        ...MOCK_CASES.map(c => [c.id, c.id, c]),
+        ...DRILL_CALLS.map(d => [`drill call ${d.id}`, d.mock, d]),
+        ...Object.entries(CRASH).map(([id, cr]) => [`case-photos.js CRASH ${id}`, id, cr])
+    ];
+    for (const [where, file, obj] of sources) {
+        const text = JSON.stringify(obj), A = alnum(text), S = street(text), phones = phoneDigits(text);
+        const hit = (what, v) => bad(`${where}: has the ${what} ${v} from John Doe v. Robert Smith (the Case Management course's own file), so the course's Day 1 Conflict Check finds this file: change it`);
+        for (const { n, group, re } of NAMES) {
+            if (!re.test(text)) continue;
+            if ((PENDING[file] || []).includes(n)) { pendingSeen.add(`${file}|${n}`); continue; }
+            bad(`${where}: names "${n}", one of the ${group} on the Case Management course's own file (John Doe v. Robert Smith), so a Conflict Check search for them finds this file: rename them`);
+        }
+        for (const v of J.dobs) if (text.includes(v)) hit('date of birth', v);
+        for (const v of J.addresses) if (S.includes(street(v))) hit('address', v);
+        for (const v of J.phones) if (phones.includes(v.replace(/\D/g, ''))) hit('phone', v);
+        for (const v of J.emails) if (text.toLowerCase().includes(v.toLowerCase())) hit('e-mail', v);
+        for (const [what, list] of NUMBERS) for (const v of list) if (A.includes(alnum(v))) hit(what, v);
+        if (text.includes(J.crash.dol) && J.crash.streets.every(s => S.includes(street(s)))) hit('crash (the same date of loss at the same intersection)', `${J.crash.dol} at ${J.crash.streets.join(' & ')}`);
+    }
+    for (const f of fs.readdirSync(path.join(ROOT, 'mock-id-photos'))) {
+        const who = NAMES.find(x => x.re.test(f.replace(/[-_]/g, ' ')));
+        if (who && !Object.values(PENDING).some(l => l.includes(who.n))) bad(`mock-id-photos/${f}: named for ${who.n}, one of the ${who.group} on the Case Management course's own file`);
+    }
+    for (const [file, list] of Object.entries(PENDING)) for (const n of list) if (!pendingSeen.has(`${file}|${n}`)) bad(`check-data.mjs: ${file} no longer names ${n}; take it off PENDING`);
 }
 
 console.log(`Checked ${MOCK_CASES.length} mock cases and ${DRILL_CALLS.length} drill calls.`);

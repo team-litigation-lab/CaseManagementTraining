@@ -1,0 +1,19 @@
+{
+  "_about": "The Case Management course's own file, John Doe v. Robert Smith (LSH-2026-MVA-770412). Trainees run the Day 1 Conflict Check on its parties in CaseWorX, and it has to come back clear, so no Training Library file may carry any of these. Copied from the CM course (case-management-training): curriculum/5-day-flow/case-file.md (sections 1, 2 and the contacts table), js/cm-case-flow-data.js, and the Riverton PD crash report documents/case-flow/html/RS07.html (the units' DOBs, phones, licences, plates). Change it when the course's case file changes. Read by check-data.mjs (the data) and conflict-check-clear.cjs (CaseWorX's search).",
+  "people": {
+    "parties": ["John Doe", "Robert Smith", "Kevin Alvarez", "Margaret Doe"],
+    "adjusters": ["Dana Whitfield", "Marcus Bell", "Teresa Okafor", "Leah Moran", "Greg Holloway", "Dion Carver"],
+    "attorneys": ["Elijah Thorne", "Grant Mercer", "Corbin Vance"]
+  },
+  "dobs": ["08/14/1991", "07/19/1979", "11/03/1988", "05/22/1964"],
+  "addresses": ["2214 Maple Hollow Rd", "118 Larkspur Ln", "47 Fenwick St", "4410 Quarry Ridge Ct"],
+  "phones": ["(555) 010-2288", "(555) 010-2291", "(555) 010-6630", "(555) 010-5172"],
+  "emails": ["john.doe@example.com"],
+  "plates": ["RKT-4471", "HMV-2318", "MLD-9026"],
+  "vins": ["2HGFC2F62KH537915", "1FMCU9G69LUA41736", "4T1B11HK9JU592604", "1GCVKRECXHZ218347"],
+  "licences": ["S530-4419-7731C", "A417-2203-8851C"],
+  "policies": ["KMI-PA-7731045", "HPA-4402917", "CSM-AU-5580213", "BWA-209-66184", "PSH-55017742"],
+  "claims": ["KM-26-440871", "HP-26-7741", "CS-26-20355", "SRU-26-03318"],
+  "reports": ["RPD-26-018842", "LSH-2026-MVA-770412"],
+  "crash": { "dol": "02/06/2026", "streets": ["Maple Hollow", "Birch Ave"] }
+}

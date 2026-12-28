@@ -86,11 +86,11 @@
         'MC-50': { type: 't-bone', place: 'Main St & 3rd', setting: 'intersection', signal: 'red', client: { color: 'white', hit: 'left side' }, other: { color: 'green', hit: 'front' } },
         'MC-51': { type: 'backing', place: 'Route 9 (pulling out of a gas station)', setting: 'gas station', client: { color: 'gray', hit: 'right side' }, other: { color: 'red', hit: 'rear' } },
         'MC-52': { type: 'rear-end', place: 'I-85', setting: 'highway', client: { color: 'blue', hit: 'rear' }, other: { color: 'white', hit: 'front' } },
-        // RPD-26-018842: Unit 1 ran the stop sign into Unit 2's right side; Unit 2 was pushed into the client's
-        // parked Civic (Unit 3). client = Unit 3, other = Unit 1 (the file's pd block), third = Unit 2.
-        'MC-53': { type: 't-bone', place: 'Maple Hollow Rd & Birch Ave', setting: 'intersection', signal: 'stop',
+        // RPD-26-031596: Unit 1 ran the stop sign into Unit 2's right side; Unit 2 was pushed into the client's
+        // parked Elantra (Unit 3). client = Unit 3, other = Unit 1 (the file's pd block), third = Unit 2.
+        'MC-53': { type: 't-bone', place: 'Corliss Ave & Wren St', setting: 'intersection', signal: 'stop',
             client: { color: 'blue', hit: 'left side' }, other: { color: 'black', hit: 'front right' },
-            third: { body: 'suv', label: '2021 Ford Escape · Rafael Sorensen (Unit 2)', color: 'silver', hit: 'right side' } },
+            third: { body: 'suv', label: '2020 Toyota RAV4 · Rafael Sorensen (Unit 2)', color: 'silver', hit: 'right side' } },
         // 🔗 the connected files: one crash each, drawn the same on every file of the group
         'MC-54': { type: 'rear-end', place: 'I-75', setting: 'highway', client: { body: 'sedan', label: '2020 Toyota Camry · Darnell Brooks', color: 'silver', hit: 'rear' }, other: { body: 'semi', label: 'Hollis Freight tractor-trailer · Wade Kessler', color: 'white', hit: 'front', decal: 'HOLLIS FREIGHT' },
             photos: [{ vehicle: 'client', area: 'rear', caption: 'The Brooks Camry: trunk and rear bumper crushed by the tractor-trailer' }] },
