@@ -900,9 +900,11 @@ Admins open it from the sidebar's Trainer tools (**👥 Trainee Cases**, with th
 - **Every case a trainee has saved**, drafts included, grouped by trainee (name and Batch ID), the trainee with the newest activity first, with a count per trainee (cases, saved, drafts). Each case shows its Case ID, client, type and phase, DRAFT or SAVED, and when it was last updated. A trainer's own cases and other trainers' aren't listed.
 - **A trainee's case on a Training Library file** (their own case for that file, `?library=MC-xx`) is their work, so it is listed too, tagged **TRAINING LIBRARY · MC-xx**.
 - **Search** (trainee, batch, client, Case ID, library file) and **Batch** chips filter the list.
-- **👁 View** opens the case read-only (the same view as Case Logs' View Full Case), so nothing can be changed by accident. **✏ Open in editor** asks first, then opens it in the editor: what the trainer saves goes into the trainee's case, which stays theirs (the server never changes a case's owner), and every save is kept in its versions.
+- **👁 View** opens the case read-only (the same view as Case Logs' View Full Case), so nothing can be changed by accident. Closing it (Close or Escape) goes back to the trainee list, not the editor. **✏ Open in editor** asks first, then opens it in the editor: what the trainer saves goes into the trainee's case, which stays theirs (the server never changes a case's owner), and every save is kept in its versions.
 - No new endpoint: `/api/case-repository` already sends an Admin every case (a trainee still gets only their own), and `/api/users` (Admins only) gives the names and batches.
 - Code: `trainee-cases.js` (and its tab in `case-library.js`). Test: `.github/scripts/trainee-cases.cjs`.
+
+**Escape and Ctrl+K.** Escape closes only the window in front (`top-layer.js` records which one it was when the key went down): the read-only case view and not the Case Library behind it, the Call Simulator panel (during a call it steps aside, 📞 Back to the call), the Training Library's window, never a window behind New Intake or a document. Ctrl+K with a window in front of the header's search bar (New Intake) opens the Case Library's search in front of that window instead of a drop-down behind it. Test: `.github/scripts/escape-top.cjs`.
 
 ## 📥 Intake folder (automatically checked and reviewed)
 

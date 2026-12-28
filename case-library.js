@@ -222,7 +222,7 @@
         $id('case-library-modal').classList.add('open');
         const input = $id('cl-search'); if (input) { input.focus(); input.select(); }
     };
-    window.closeCaseLibrary = function () { const m = $id('case-library-modal'); if (m) m.classList.remove('open'); };
+    window.closeCaseLibrary = function () { const m = $id('case-library-modal'); if (m) { m.classList.remove('open'); m.style.zIndex = '2990'; } };
     window.clSetTab = function (t) { state.tab = t; paintModal(); };
     window.clSetScope = function (s) { state.scope = s; paintModal(); const i = $id('cl-search'); if (i) i.focus(); };
     window.clSearch = function (v) { state.q = v; paintResults(); };
@@ -423,6 +423,16 @@
         buildUI();
         const input = $id('cl-bar-input');
         if (!input || !input.offsetParent) { openCaseLibrary(); return; } // bar not on screen (e.g. another page is open)
+        // A window in front of the bar (New Intake, a document, the Case Library itself): its drop-down would open
+        // behind that window, so the Case Library's search opens instead, in front of it.
+        const r = input.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        if (hit && !$id('cl-bar').contains(hit)) {
+            const top = typeof lshTopLayer === 'function' ? lshTopLayer() : null, z = top ? parseInt(getComputedStyle(top).zIndex, 10) : 0;
+            openCaseLibrary();
+            const m = $id('case-library-modal');
+            if (m && top && top !== m && z >= 2990) m.style.zIndex = String(z + 1);
+            return;
+        }
         input.focus(); input.select();
         paintBar();
     };
@@ -448,7 +458,14 @@
     /* ---------- wiring ---------- */
     document.addEventListener('keydown', (e) => {
         if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && String(e.key).toLowerCase() === 'k' && signedIn()) { e.preventDefault(); focusCaseSearch(); }
-        else if (e.key === 'Escape') closeCaseLibrary();
+        else if (e.key === 'Escape') {
+            // only the window in front (top-layer.js): the read-only case view over the Case Library, or the Case
+            // Library itself; another window in front (New Intake, a document, the Training Library) closes on its own
+            const top = typeof lshEscapeTop === 'function' ? lshEscapeTop() : $id('case-library-modal');
+            if (!top) return;
+            if (top.id === 'case-logs-view-modal' && typeof closeCaseLogsView === 'function') closeCaseLogsView();
+            else if (top.id === 'case-library-modal') closeCaseLibrary();
+        }
     });
     const origApply = window.applySessionUI;
     if (typeof origApply === 'function') {

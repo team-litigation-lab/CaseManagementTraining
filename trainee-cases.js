@@ -208,6 +208,17 @@
         const m = $id('case-logs-view-modal'); if (m) m.classList.add('tc-front');
         openCaseLogsFullView(id);
     };
+    // Closing that view (its Close button or Escape) goes back to the trainee list it was opened from, not the editor.
+    const closeView = window.closeCaseLogsView;
+    if (typeof closeView === 'function') window.closeCaseLogsView = function () {
+        const m = $id('case-logs-view-modal'), fromList = !!(m && m.classList.contains('tc-front'));
+        const r = closeView.apply(this, arguments);
+        if (fromList) {
+            m.classList.remove('tc-front');
+            if (isAdmin() && typeof openCaseLibrary === 'function' && !tabShowing()) openCaseLibrary('trainees');
+        }
+        return r;
+    };
     // In the editor, after asking: the case stays the trainee's.
     window.tcEdit = function (id) {
         if (!isAdmin()) return;

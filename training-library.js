@@ -1414,6 +1414,12 @@
             return r;
         };
     }
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeCallsPanel(); closeTrainingLibrary(); } });
+    // Escape closes the calls panel or the Training Library only when it is the window in front (top-layer.js)
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        const top = typeof lshEscapeTop === 'function' ? lshEscapeTop() : null;
+        if (top && top.id === 'mock-calls-panel') closeCallsPanel();
+        else if (top && top.id === 'library-modal') closeTrainingLibrary();
+    });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buildUI); else buildUI();
 })();
