@@ -111,13 +111,16 @@
         const ctl = early ? early.ctl : typeof AbortController === 'function' ? new AbortController() : null;
         const slow = setTimeout(() => { const w = document.getElementById('sso-wait'); if (w) w.textContent = 'Still signing you in… this can take a few seconds.'; }, SLOW_MS);
         const giveUp = setTimeout(() => { if (ctl) ctl.abort(); }, GIVE_UP_MS);
-        let gaveUp = false;
+        let gaveUp = false, settled = false;
         try {
             const res = await (early ? early.answer : fetch('/api/portal-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ ticket }), signal: ctl ? ctl.signal : undefined }));
             const data = await res.json().catch(() => ({}));
-            if (data.code === 'ADMIN_PASSWORD_REQUIRED') { openAdminLogin(); return; }
+            if (data.code === 'ADMIN_PASSWORD_REQUIRED') { settled = true; adminArrived(); return; }
             if (!res.ok || !data.success) { notice = data.error || 'We couldn’t sign you in from the LSH Training Portal. Open CaseWorX from the Portal again.'; return; }
             const u = data.user;
+            settled = true;
+            // The ticket decides who this tab is, the trainer's 👁 Trainee view left on in it included.
+            try { sessionStorage.removeItem('LSH_TRAINEE_VIEW_V1'); } catch (e) { /* storage off: nothing kept */ }
             setSession({ fullName: u.fullName, batchId: u.batchId, userType: u.userType, username: u.username });
             const o = document.getElementById('portal-only-overlay');
             applySessionUI();
@@ -131,8 +134,22 @@
         } finally {
             clearTimeout(slow); clearTimeout(giveUp);
             busy = false;
-            if (!session()) { if (gaveUp) timedOut(); else statusKnown.then(ticketFailed, ticketFailed); }   // (Portal-only or not decides what a failed ticket shows)
+            // (Portal-only or not decides what a failed ticket shows)
+            if (!settled) signOutBefore().then(() => { if (gaveUp) timedOut(); else statusKnown.then(ticketFailed, ticketFailed); });
         }
+    }
+    // A ticket decides who this tab is, so one that signed nobody in leaves nobody signed in. A trainer opening CaseWorX
+    // from the Portal with a ticket that was refused (used once already, their account suspended) carried on silently as
+    // the trainee they had tested with in this browser: the reason was shown only to a tab with no session, and a tab
+    // with none asked /api/session, which answered with that trainee's cookie. Signed out first — session and server
+    // cookie both, as adminArrived does (logoutSession sends unsaved work first) — then the reason is shown.
+    function signOutBefore() {
+        try {
+            if (session() && typeof logoutSession === 'function') return Promise.resolve(logoutSession()).catch(() => {});
+            if (typeof clearSession === 'function') clearSession();   // (also keeps an /api/session answer still on its way out of this tab)
+            if (typeof applySessionUI === 'function') applySessionUI();
+        } catch (e) { /* the reason is shown either way */ }
+        return fetch('/api/logout', { method: 'POST', credentials: 'include' }).then(() => {}, () => {});
     }
 
     // The ticket didn't sign them in (expired, wrongly signed, or the CMS couldn't reach the Portal).
