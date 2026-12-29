@@ -99,7 +99,7 @@
     }
 
     /* ---------- grading ---------- */
-    // events: the trainee's own events (GET /api/calendar?list=mine); oc: { ref, label, attyCal }
+    // events: the trainee's own events (GET /api/calendar?list=mine); oc: { ref, label, attyCal, attyName, attySince }
     function linked(e, oc) {
         return !!((oc.ref && e.caseRef === oc.ref) || (oc.label && e.caseLabel && e.caseLabel.toLowerCase() === oc.label.toLowerCase()));
     }
@@ -109,7 +109,10 @@
         const ln = lastName(oc.label);
         return ln.length > 2 && (String(e.title || '') + ' ' + String(e.caseLabel || '')).toLowerCase().includes(ln);
     }
-    const onAtty = (e, oc) => !oc.attyCal || e.calendar === oc.attyCal || (e.invite || []).includes(oc.attyCal);
+    // (an event saved before the attorney's calendar existed, its `since`, counts as on it: it couldn't go there)
+    const onAttyCal = (e, oc) => e.calendar === oc.attyCal || (e.invite || []).includes(oc.attyCal);
+    const savedBefore = (e, oc) => !!(oc.attySince && e.createdAt && String(e.createdAt) < oc.attySince);
+    const onAtty = (e, oc) => !oc.attyCal || onAttyCal(e, oc) || savedBefore(e, oc);
     function gradeOne(item, events, oc) {
         const k = KIND[item.kind];
         const mine = events.filter(e => aboutCase(e, oc));
@@ -128,7 +131,7 @@
             const e = pick(exact), notes = [`✓ On the calendar for ${us(item.day)}`];
             let s = 3;
             if (k.types.includes(e.type)) { s++; notes.push(`✓ as a ${e.type}`); } else notes.push(`✗ saved as "${e.type || 'Other'}": make it a ${k.types[0]}`);
-            if (onAtty(e, oc)) { s++; if (oc.attyCal) notes.push('✓ on the attorney\'s calendar'); } else notes.push(`✗ not on the case attorney's calendar${oc.attyName ? ` (${oc.attyName})` : ''}`);
+            if (onAtty(e, oc)) { s++; if (oc.attyCal) notes.push(onAttyCal(e, oc) ? '✓ on the attorney\'s calendar' : `✓ counted as on the attorney's calendar (saved before ${oc.attyName ? oc.attyName + '\'s' : 'their'} calendar was added)`); } else notes.push(`✗ not on the case attorney's calendar${oc.attyName ? ` (${oc.attyName})` : ''}`);
             if (!linked(e, oc)) { s--; notes.push('✗ not linked to the case'); }
             return { score: Math.max(0, s), feedback: notes.join(' · '), event: e, fix: s < 5 ? { id: e.id } : null };
         }
@@ -185,7 +188,7 @@
         if (!oc) return { none: true };
         const data = await fetchAll();
         const ac = attyCalendar(data.calendars, oc.attorney);
-        const who = { ref: oc.ref, label: oc.label, attyCal: ac ? ac.id : null, attyName: ac ? ac.name : '' };
+        const who = { ref: oc.ref, label: oc.label, attyCal: ac ? ac.id : null, attyName: ac ? ac.name : '', attySince: (ac && ac.since) || '' };
         return Object.assign(grade(oc.dates, data.events, who, data.today), { oc, who, events: data.events });
     }
 

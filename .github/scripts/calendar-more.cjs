@@ -147,7 +147,7 @@ const addDays = (s, n) => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d
     if (okaforOnly.some(e => f.text.includes(`UID:${e.id}@`))) fail('a Reyes + Brooks link carries Okafor-only events');
     if (!f.text.includes(`UID:${std.id}@`)) fail('a Reyes + Brooks link should carry Brooks\'s events');
     if ((await feed('reyes,nobody')).status !== 404) fail('a link with an unknown calendar should be refused');
-    if (!/X-WR-CALNAME:LSH Firm Calendar/.test((await feed('reyes,brooks,okafor,firm')).text)) fail('a link with every calendar is the whole firm calendar');
+    if (!/X-WR-CALNAME:LSH Firm Calendar/.test((await feed(lib.FIRM_CALENDAR_IDS.join(','))).text)) fail('a link with every calendar is the whole firm calendar');
 
     /* ---------- 3. ⬆ Import .ics taken out, and what it added undone ---------- */
     r = await api('POST', '', { action: 'import', ics: 'BEGIN:VCALENDAR\nBEGIN:VEVENT\nEND:VEVENT\nEND:VCALENDAR', calendar: 'reyes' });
@@ -217,7 +217,7 @@ const addDays = (s, n) => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d
     if (!sql.prepare(`SELECT COUNT(*) AS n FROM calendar_events WHERE owner_username = 'ci' AND replaces = ?`).get(std3.id).n) fail('the page didn\'t save the version with the event it replaces');
     // Sync: pick calendars
     await page.evaluate(() => fcSubscribe()); await page.waitForSelector('#fc-side [data-fc="feed"]');
-    await page.click('#fc-side [data-fc="feed-pick"] .pill:has-text("Okafor")'); await page.click('#fc-side [data-fc="feed-pick"] .pill:has-text("Firm")');
+    await page.click('#fc-side [data-fc="feed-pick"] .pill:has-text("Okafor")'); await page.click('#fc-side [data-fc="feed-pick"] .pill:has-text("Thorne")'); await page.click('#fc-side [data-fc="feed-pick"] .pill:has-text("Firm")');
     await shot('more-2-sync-picks');
     const link = await page.textContent('#fc-side [data-fc="feed"] code'), linkName = await page.textContent('#fc-side [data-fc="feed"] b');
     if (!/&cal=reyes,brooks$/.test(link) || linkName !== 'Marcus Reyes + Elena Brooks') fail(`the Sync link should cover the picked calendars: ${link} (${linkName})`);
