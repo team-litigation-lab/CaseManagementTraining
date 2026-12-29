@@ -2,7 +2,8 @@ import { ensureTemplate, templateRows, templateEvents, resetTemplate } from './_
 // Firm Calendar: shared logic for /api/calendar and /api/calendar-feed.
 //
 // The fictional firm (LSH Law Firm, mock-cases.js) has one calendar per
-// attorney plus a firm/staff calendar. Each attorney already has a working
+// attorney plus a firm/staff calendar. Each attorney (but Atty. Elijah Thorne, whose
+// calendar holds what trainees docket on John Doe's case) already has a working
 // schedule (court, depositions, mediations, client meetings, blocked time) that
 // repeats week to week, built here from a weekly pattern, so trainees schedule
 // around a realistic, busy calendar and meet real conflicts. The pattern
@@ -19,6 +20,11 @@ export const CALENDARS = [
     { id: 'reyes', name: 'Atty. Marcus Reyes', role: 'Lead Attorney (Pre-Litigation)', ext: '201', color: '#2563eb' },
     { id: 'brooks', name: 'Atty. Elena Brooks', role: 'Lead Attorney (Litigation)', ext: '202', color: '#7c3aed' },
     { id: 'okafor', name: 'Atty. David Okafor', role: 'Associate Attorney / Intake Attorney', ext: '203', color: '#059669' },
+    // John Doe v. Robert Smith's lead counsel (the Case Management course's case): no standing schedule, so the dates a
+    // trainee dockets from John Doe's case (its hearings and deadlines, set by the court) go on clear. since: the day after
+    // his calendar was added; the 📋 Docketing check (docket-grader.js) counts an event saved before then as on his
+    // calendar, as it couldn't go there (John Doe's events went on the first calendar shown)
+    { id: 'thorne', name: 'Atty. Elijah Thorne', role: 'Lead Counsel (John Doe v. Robert Smith)', ext: '204', color: '#be123c', since: '2026-12-30' },
     { id: 'firm', name: 'Firm / Staff', role: 'Firm meetings, case managers, office', ext: '', color: '#64748b' },
     // the Calendaring activity's own calendar (functions/_attorney_calendar.js), shown on its own: 🗓 Attorney's Calendar
     { id: 'attorney', name: 'Attorney\'s Calendar', role: 'Calendaring: the attorney\'s week, the same every week', ext: '', color: '#c2410c', separate: true }

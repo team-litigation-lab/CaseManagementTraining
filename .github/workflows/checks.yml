@@ -100,6 +100,10 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/calendar-more.cjs
+      - name: Atty. Elijah Thorne's calendar (John Doe's lead counsel on the Firm Calendar; a refused save says so; the real calendar API on SQLite, in a browser)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/calendar-thorne.cjs
       - name: Attorney's Calendar (the Calendaring activity's weekly schedule, the real calendar API on SQLite, in a browser)
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules

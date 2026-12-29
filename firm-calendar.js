@@ -3,9 +3,12 @@
    ---------------------------------------------------------
    The attorneys' calendars inside CaseWorX, the way a firm's case
    management system keeps them: one calendar per attorney
-   (Atty. Reyes, Atty. Brooks, Atty. Okafor) plus the firm/staff
-   calendar, each already holding that attorney's working schedule
-   (court, depositions, mediations, client meetings, blocked time).
+   (Atty. Reyes, Atty. Brooks, Atty. Okafor, Atty. Elijah Thorne) plus
+   the firm/staff calendar, each already holding that attorney's working
+   schedule (court, depositions, mediations, client meetings, blocked
+   time); Atty. Elijah Thorne, John Doe's lead counsel in the Case
+   Management course, has none: a case whose Attorney field names him
+   schedules on his calendar, where its court dates go on clear.
 
    It is a tab of the case, 📅 Calendar next to Tasks (the sidebar's
    📅 Firm Calendar button opens the same tab). Trainees schedule on
@@ -1046,7 +1049,10 @@
             const res = await fetch('/api/calendar', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ id: f.id || undefined, event, force: !!force }) });
             const data = await res.json();
-            if (res.status === 409 && data.code === 'CONFLICT') { f.conflict = data; renderSide(); const s = $id('fc-side'); if (s) s.scrollTop = s.scrollHeight; return; }
+            // (a refused save says so: the clash box alone, at the foot of a long form, read as Add to calendar doing nothing)
+            if (res.status === 409 && data.code === 'CONFLICT') { f.conflict = data; renderSide(); const s = $id('fc-side'); if (s) s.scrollTop = s.scrollHeight;
+                const who = [...new Set((data.conflicts || []).flatMap(c => c.calendars || []))].map(x => cal(x).name).join(', ') || cal(f.calendar).name;
+                toast(`Not saved yet: that time is already booked (${who}). Pick a free time below, or Book it anyway.`, 'error', 7000); return; }
             if (!data.success) { toast(data.error || 'Could not save the event.', 'error'); return; }
             toast(`${f.id || f.replaces ? 'Updated' : 'Added'} on ${cal(f.calendar).name}'s calendar${f.replaces && !f.id ? ' (your version)' : ''}${force ? ' (double-booked)' : ''}${canPush() ? ` and copied to ${gs().calendarName}` : ''}.`, 'success');
             pushOne(data.event);
