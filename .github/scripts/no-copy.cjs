@@ -92,6 +92,21 @@ const TEXT = 'label[for="client-name-field"]';   // the case's own words, outsid
     if (await page.evaluate(refused, ['#attorney-field', 'copy']) !== false) fail('copying inside a field was refused');
     if (await page.evaluate(refused, ['#client-name-field', 'copy']) !== false) fail('copying inside an editable box was refused');
     if (await page.evaluate(refused, ['#attorney-field', 'contextmenu']) !== false) fail('right-click inside a field was refused');
+    // clicking in the middle of text already in an editable box puts the cursor there (the click starts on the text, not on the box around it)
+    const caretAfterClick = async (page, sel) => {
+        await page.evaluate((sel) => { const el = document.querySelector(sel); if (el) { el.blur(); getSelection().removeAllRanges(); el.style.scrollMarginTop = '300px'; el.scrollIntoView({ block: 'start', behavior: 'instant' }); } }, sel);
+        await page.waitForTimeout(400);   // (below the page's own top bar, and settled before the place to click is measured)
+        const at = await page.evaluate((sel) => {
+            const el = document.querySelector(sel); if (!el) return null;
+            const n = document.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode(); if (!n || n.length < 6) return null;
+            const r = document.createRange(); r.setStart(n, 4); r.setEnd(n, 5); const b = r.getBoundingClientRect(); return { x: b.left + 1, y: b.top + b.height / 2 };
+        }, sel);
+        if (!at) return null;
+        await page.mouse.click(at.x, at.y);
+        return page.evaluate((sel) => { const s = getSelection(), el = document.querySelector(sel); return s.anchorNode && el.contains(s.anchorNode) && s.anchorNode.nodeType === 3 ? s.anchorOffset : -1; }, sel);
+    };
+    const caret = await caretAfterClick(page, '#client-name-field');
+    if (caret !== 4) fail(`clicking inside the Client's Name text doesn't put the cursor there (${caret})`);
     // Dragging the case's text out is refused; the Medical Chronology's own row drag (its ⠿ strip sets draggable) still drags
     if (await page.evaluate((s) => { const e = new DragEvent('dragstart', { bubbles: true, cancelable: true }); document.querySelector(s).dispatchEvent(e); return e.defaultPrevented; }, TEXT) !== true) fail('a trainee could drag the case text out');
     await page.evaluate(() => { addChronology(); addChronology(); showTab('medical'); });
