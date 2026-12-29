@@ -8,6 +8,7 @@
 // - dragging the case's text out is refused, while the Medical Chronology's own row drag (draggable rows) still drags;
 // - Log Out takes the watermark away;
 // - a trainer (Admin), also in 👁 Trainee view, has no watermark and can copy and right-click;
+// - a printed page is blank for a trainee, and a Training Library document has no 🖨 Print for them (a trainer has it);
 // - the sign-in screen has no watermark.
 // Usage: node .github/scripts/no-copy.cjs   (from the repository root; needs playwright)
 const { chromium } = require('playwright');
@@ -36,6 +37,23 @@ const refused = ([sel, type]) => {
     el.dispatchEvent(e); return e.defaultPrevented;
 };
 const TEXT = 'label[for="client-name-field"]';   // the case's own words, outside any field
+
+// 🗂 a Training Library document (library-docs.js): is its 🖨 Print there to use, and does lshLibraryDocs.print() print it
+// (a frame of its own, #ldoc-print, is what it prints)? A course document stays in the course: a trainee has neither.
+const libraryPrint = async (page) => {
+    await page.waitForFunction(() => window.lshLibraryDocs && window.openMockCase, null, { timeout: 15000 });
+    await page.evaluate(() => openMockCase('MC-66', { silent: true }));
+    await page.waitForTimeout(900);
+    await page.evaluate(() => showTab('docs'));
+    await page.locator('#doc-body > tr .ldoc-view').first().click();
+    await page.waitForSelector('#ldoc-modal .ld-paper', { timeout: 3000 });
+    const out = await page.evaluate(() => { const b = document.querySelector('#ldoc-modal [data-ldm="print"]'); return { button: !!b, shown: !!b && getComputedStyle(b).display !== 'none' }; });
+    await page.evaluate(() => { const f = document.getElementById('ldoc-print'); if (f) f.remove(); lshLibraryDocs.print(); });
+    await page.waitForTimeout(150);
+    out.printed = await page.evaluate(() => !!document.getElementById('ldoc-print'));
+    await page.evaluate(() => lshLibraryDocs.close());
+    return out;
+};
 
 (async () => {
     await new Promise(r => server.listen(Number(process.env.PORT) || 0, r));   // (PORT: a fixed port when several runs share a machine)
@@ -120,6 +138,16 @@ const TEXT = 'label[for="client-name-field"]';   // the case's own words, outsid
         await page.mouse.up();
         if (!rowDrag) fail("the Medical Chronology's row drag was refused for a trainee");
     }
+    // A printed page shows none of the case: every part of the page is hidden in print (and a notice says why)
+    await page.emulateMedia({ media: 'print' });
+    const printed = await page.evaluate((s) => { const top = document.querySelector(s).closest('body > *'); return top ? getComputedStyle(top).display : 'no element'; }, TEXT);
+    await page.emulateMedia({ media: 'screen' });
+    if (printed !== 'none') fail(`a trainee printing the page gets the case on paper (${printed})`);
+    // A Training Library document has no 🖨 Print for a trainee, and printing it from code doesn't print it (no blank page)
+    const lib = await libraryPrint(page);
+    if (!lib.button) fail('the Training Library document window has no Print button at all (the test lost track of it)');
+    if (lib.shown) fail('a trainee sees 🖨 Print on a Training Library document');
+    if (lib.printed) fail('lshLibraryDocs.print() prints a Training Library document for a trainee');
     // Log Out
     await page.evaluate(() => logoutSession());
     await page.waitForTimeout(800);
@@ -134,6 +162,8 @@ const TEXT = 'label[for="client-name-field"]';   // the case's own words, outsid
         if (await page.evaluate(mark)) fail(`${label} has a watermark`);
         if (await page.evaluate(refused, [TEXT, 'copy']) !== false) fail(`${label} can't copy`);
         if (await page.evaluate(refused, [TEXT, 'contextmenu']) !== false) fail(`${label} can't right-click`);
+        const lib = await libraryPrint(page);
+        if (!lib.shown || !lib.printed) fail(`${label} can't print a Training Library document (${JSON.stringify(lib)})`);
         await page.context().close();
     }
 

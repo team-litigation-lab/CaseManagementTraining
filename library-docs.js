@@ -671,6 +671,7 @@
     #ldoc-modal .ldm-title small{display:block;font-size:12px;font-weight:700;color:#f3c79c}
     #ldoc-modal .ldm-btn{border:0;border-radius:8px;padding:8px 14px;font-weight:900;font-size:14px;cursor:pointer;background:#DB8437;color:#fff}
     #ldoc-modal .ldm-x{background:transparent;color:#fff;font-size:22px;padding:2px 10px}
+    html.lsh-no-copy #ldoc-modal [data-ldm="print"]{display:none}
     #ldoc-modal .ldm-entry{padding:8px 16px;background:#fff7ef;border-bottom:1px solid #f1d3b5;color:#1E2340;font-size:14px;font-weight:700}
     #ldoc-modal .ldm-entry b{color:#DB8437;text-transform:uppercase;font-size:12px;letter-spacing:.05em;margin-right:6px}
     #ldoc-modal .ldm-scroll{flex:1;overflow:auto;padding:16px}
@@ -740,8 +741,9 @@
         const x = m.querySelector('[data-ldm="close"]'); if (x) x.focus();
     }
     // Prints the document alone (a frame of its own, so the case's print styles don't apply)
+    // (🛡 a course document stays in the course: a signed-in trainee, lsh-no-copy.js on, has no Print; a trainer keeps it)
     function print() {
-        if (!current) return;
+        if (!current || (window.lshNoCopy && window.lshNoCopy.active)) return;
         const old = $id('ldoc-print'); if (old) old.remove();
         const f = document.createElement('iframe');
         f.id = 'ldoc-print'; f.setAttribute('aria-hidden', 'true'); f.style.cssText = 'position:fixed;width:0;height:0;border:0;left:-9999px;top:0';
